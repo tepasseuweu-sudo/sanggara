@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Paket — SANGGARA Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>body{font-family:'Open Sans',sans-serif;background:#e5e5e5;} .custom-shadow{box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05);}</style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[480px] bg-netralBg min-h-screen shadow-2xl relative flex flex-col border-x border-gray-100">
+    <header class="sticky top-0 z-50 h-[60px] bg-white px-4 flex items-center justify-between border-b border-gray-100 custom-shadow">
+      <div class="flex items-center">
+        <a href="admin-dashboard.html" class="p-2 text-primary hover:bg-gray-100 rounded-full mr-2">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </a>
+        <h1 class="font-montserrat font-bold text-lg text-primary">Kelola Paket</h1>
+      </div>
+      <a href="admin-paket-edit.html" class="bg-secondary text-white font-montserrat font-bold text-xs px-3 py-1.5 rounded-custom active:scale-95 transition">+ TAMBAH</a>
+    </header>
+
+    <div class="bg-white px-4 py-3 border-b border-gray-100 flex gap-2 overflow-x-auto">
+      <button class="filter-chip shrink-0 px-4 py-1.5 bg-primary text-white text-xs font-bold rounded-full" data-filter="semua">Semua</button>
+      <button class="filter-chip shrink-0 px-4 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-filter="aktif">Aktif</button>
+      <button class="filter-chip shrink-0 px-4 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-filter="nonaktif">Nonaktif</button>
+    </div>
+
+    <div id="loader" class="flex-1 flex justify-center items-center py-12">
+      <svg class="animate-spin h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" class="opacity-75"/></svg>
+    </div>
+
+    <main id="content" class="hidden p-4 space-y-4"></main>
+
+    <div id="emptyState" class="hidden flex-1 flex flex-col justify-center items-center p-8 text-center">
+      <div class="text-5xl mb-3">📭</div>
+      <p class="text-gray-500 font-opensans">Belum ada paket</p>
+      <a href="admin-paket-edit.html" class="mt-4 bg-accent text-white font-bold text-sm px-5 py-2.5 rounded-custom">Tambah Paket Pertama</a>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[380px] w-[90%] p-4 rounded-custom shadow-xl border bg-white opacity-0 translate-y-20 pointer-events-none transition-all duration-300">
+      <p id="toastMsg" class="text-xs"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    let sb = null;
+    try { if (SUPABASE_URL && SUPABASE_KEY) sb = supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e){console.error(e);}
+
+    const toast = document.getElementById('toast'), toastMsg = document.getElementById('toastMsg');
+    function showToast(msg, isError=false){
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0','translate-y-20','pointer-events-none');
+      toast.classList.add(isError?'border-red-300':'border-green-300', isError?'bg-red-50':'bg-green-50');
+      setTimeout(()=>{ toast.classList.add('opacity-0','translate-y-20','pointer-events-none'); toast.classList.remove('border-red-300','border-green-300','bg-red-50','bg-green-50'); }, 3000);
+    }
+
+    const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const badgeLevel = lvl => {
+      const c = {'Pemula':'bg-secondary','Menengah':'bg-primary','Ekstrem':'bg-red-800'};
+      return `<span class="${c[lvl]||'bg-gray-500'} text-white text-[9px] font-bold px-2 py-0.5 rounded">${lvl.toUpperCase()}</span>`;
+    };
+
+    let paketList = [];
+    let currentFilter = 'semua';
+
+    async function cekSession(){
+      if(!sb){ alert("Kredensial Supabase belum diisi."); return false; }
+      const { data:{session} } = await sb.auth.getSession();
+      if(!session){ window.location.href='admin-login.html'; return false; }
+      return true;
+    }
+
+    async function muat(){
+      if(!(await cekSession())) return;
+      const { data, error } = await sb.from('paket_wisata').select('*').order('urutan');
+      if(error){ showToast("Gagal memuat: "+error.message, true); return; }
+      paketList = data || [];
+      document.getElementById('loader').classList.add('hidden');
+      render();
+    }
+
+    function render(){
+      const container = document.getElementById('content');
+      const empty = document.getElementById('emptyState');
+      let filtered = paketList;
+      if(currentFilter==='aktif') filtered = paketList.filter(p=>p.is_active);
+      if(currentFilter==='nonaktif') filtered = paketList.filter(p=>!p.is_active);
+
+      if(filtered.length===0){
+        container.classList.add('hidden'); empty.classList.remove('hidden');
+        return;
+      }
+      container.classList.remove('hidden'); empty.classList.add('hidden');
+
+      container.innerHTML = filtered.map(p=>`
+        <div class="bg-white rounded-custom custom-shadow border border-gray-100 overflow-hidden">
+          <div class="p-4 flex gap-3 items-start">
+            <div class="w-20 h-20 shrink-0 rounded-lg bg-gray-200 bg-cover bg-center" style="${p.image_url?`background-image:url('${p.image_url}')`:''}"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                ${badgeLevel(p.level)}
+                <span class="${p.is_active?'bg-green-100 text-green-700':'bg-gray-200 text-gray-500'} text-[9px] font-bold px-2 py-0.5 rounded">${p.is_active?'AKTIF':'NONAKTIF'}</span>
+              </div>
+              <h3 class="font-montserrat font-bold text-sm text-netralTeks leading-tight">${p.nama}</h3>
+              <p class="font-montserrat font-bold text-accent text-base mt-1">${formatRp(p.harga_per_orang)}<span class="text-[10px] text-gray-500 font-normal"> /orang</span></p>
+            </div>
+          </div>
+          <div class="px-4 pb-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-gray-500">
+            <span>⏱ ${p.durasi}</span>
+            <span>👥 ${p.kapasitas_min}-${p.kapasitas_max} orang</span>
+            <span>📍 ${p.lokasi||'—'}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-0 border-t border-gray-100">
+            <a href="admin-paket-edit.html?id=${p.id}" class="text-center py-3 text-xs font-bold text-primary hover:bg-blue-50 transition">✏️ EDIT</a>
+            <button onclick="toggleAktif(${p.id})" class="text-center py-3 text-xs font-bold text-secondary hover:bg-green-50 transition border-l border-r border-gray-100">🔄 ${p.is_active?'NONAKTIFKAN':'AKTIFKAN'}</button>
+            <button onclick="hapus(${p.id}, '${p.nama.replace(/'/g,"\\'")}')" class="text-center py-3 text-xs font-bold text-red-600 hover:bg-red-50 transition">🗑️ HAPUS</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleAktif(id){
+      const p = paketList.find(x=>x.id===id);
+      const { error } = await sb.from('paket_wisata').update({ is_active:!p.is_active, updated_at:new Date().toISOString() }).eq('id',id);
+      if(error){ showToast("Gagal: "+error.message, true); return; }
+      p.is_active = !p.is_active;
+      render();
+      showToast(`Paket ${p.is_active?'diaktifkan':'dinonaktifkan'} ✓`);
+    }
+
+    async function hapus(id, nama){
+      if(!confirm(`Yakin hapus paket "${nama}"?\nTindakan ini tidak bisa dibatalkan.`)) return;
+      const { error } = await sb.from('paket_wisata').delete().eq('id',id);
+      if(error){ showToast("Gagal: "+error.message, true); return; }
+      paketList = paketList.filter(x=>x.id!==id);
+      render();
+      showToast("Paket dihapus ✓");
+    }
+
+    document.querySelectorAll('.filter-chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.filter-chip').forEach(b=>{
+          b.classList.remove('bg-primary','text-white'); b.classList.add('bg-gray-100','text-gray-600');
+        });
+        btn.classList.add('bg-primary','text-white'); btn.classList.remove('bg-gray-100','text-gray-600');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    muat();
+  </script>
+</body>
+</html>

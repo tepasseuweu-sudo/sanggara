@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SANGGARA — Reservasi Wisata Arung Jeram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { montserrat: ['Montserrat','sans-serif'], opensans: ['Open Sans','sans-serif'] },
+        colors: { primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+        borderRadius: { 'custom':'12px' }
+      }}
+    }
+  </script>
+  <style>
+    body { font-family:'Open Sans',sans-serif; background-color:#e5e5e5; }
+    .custom-shadow { box-shadow: 0 4px 12px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05); }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    @keyframes shimmer { 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
+    .shimmer { background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%); background-size:200% 100%; animation:shimmer 1.5s infinite linear; }
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[420px] bg-white min-h-screen shadow-2xl relative flex flex-col overflow-y-auto no-scrollbar border-x border-gray-100">
+
+    <header class="sticky top-0 z-50 h-[60px] bg-white/95 backdrop-blur-md px-4 flex justify-between items-center border-b border-gray-100 custom-shadow">
+      <div class="flex flex-col justify-center">
+        <span class="font-montserrat font-bold text-lg text-primary tracking-wider flex items-center gap-1.5">
+          <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 0 0-4 4v3a4 4 0 0 0 4-4c2 0 4 1.33 6 4 2-2.67 4-4 6-4a4 4 0 0 1 4 4v3a4 4 0 0 1-4-4c-2 0-4 1.33-6 4z"/></svg>
+          SANGGARA
+        </span>
+        <span class="text-[9px] text-secondary font-semibold tracking-widest uppercase -mt-1 font-montserrat">by Tepas Seuweu</span>
+      </div>
+      <button class="p-2 text-netralTeks hover:bg-gray-100 rounded-full">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+      </button>
+    </header>
+
+    <section id="heroSection" data-slot="hero" class="relative h-[70vh] flex flex-col justify-end p-6 overflow-hidden shimmer">
+      <div id="heroBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-700 opacity-0"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0A2540] via-black/40 to-[#0A2540]/20 opacity-90"></div>
+      <div class="relative z-10 space-y-3">
+        <div class="inline-flex items-center gap-1.5 bg-secondary text-white text-[10px] font-bold tracking-widest uppercase py-1 px-2.5 rounded-full">JAWA BARAT, INDONESIA</div>
+        <h1 class="font-montserrat font-bold text-3xl leading-tight text-white">Taklukkan Sungai, Rasakan Pegunungan</h1>
+        <p class="text-sm text-gray-200">Paket wisata arung jeram terpercaya bersama tim profesional bersertifikat.</p>
+        <div class="pt-4">
+          <a href="#paket-favorit" class="inline-flex justify-center items-center w-full bg-accent hover:bg-[#E65100] py-3.5 px-6 text-white font-bold rounded-custom uppercase tracking-wide custom-shadow">LIHAT PAKET SEKARANG</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-6 bg-white">
+      <div class="px-4 mb-4">
+        <h2 class="font-montserrat font-bold text-lg text-netralTeks">Kenapa Sanggara?</h2>
+        <div class="w-12 h-1 bg-secondary rounded mt-1.5"></div>
+      </div>
+      <div class="flex gap-4 overflow-x-auto no-scrollbar px-4 pb-2">
+        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
+          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Pemandu Bersertifikat</h3>
+          <p class="text-[11px] text-gray-600">Arung jeram aman didampingi pemandu berlisensi resmi FAJI.</p>
+        </div>
+        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
+          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Alat Standar Internasional</h3>
+          <p class="text-[11px] text-gray-600">Perahu, helm, pelampung, & dayung dipastikan prima.</p>
+        </div>
+        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
+          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Lokasi Eksotis</h3>
+          <p class="text-[11px] text-gray-600">Jeram sungai alami diapit pemandangan spektakuler pegunungan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="paket-favorit" class="py-6 bg-netralBg border-t border-b border-gray-150">
+      <div class="px-4 mb-5 flex justify-between items-end">
+        <div>
+          <h2 class="font-montserrat font-bold text-lg text-netralTeks">Paket Terpopuler</h2>
+          <p class="text-xs text-gray-500">Dipilih paling sering oleh para petualang</p>
+        </div>
+        <a href="daftar-paket.html" class="text-xs text-primary font-bold hover:underline">Lihat Semua</a>
+      </div>
+      <div id="paketFavoritList" class="px-4 space-y-5">
+        <div class="bg-white rounded-custom overflow-hidden border border-gray-100">
+          <div class="h-44 shimmer"></div>
+          <div class="p-4 space-y-2">
+            <div class="h-5 w-3/4 shimmer rounded"></div>
+            <div class="h-3 w-1/2 shimmer rounded"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-6 bg-white">
+      <div class="px-4 mb-4">
+        <h2 class="font-montserrat font-bold text-lg text-netralTeks">Kisah Petualang</h2>
+        <div class="w-12 h-1 bg-secondary rounded mt-1.5"></div>
+      </div>
+      <div class="flex gap-4 overflow-x-auto no-scrollbar px-4 pb-2">
+        <div class="shrink-0 w-[290px] p-5 bg-netralBg rounded-custom custom-shadow border border-gray-100">
+          <p class="text-xs text-gray-600 italic mb-4">"Sangat puas! Pemandunya bersahabat, sabar, dan super asyik menceritakan sejarah sungai."</p>
+          <div class="flex items-center gap-3">
+            <img data-slot="testimoni_1" class="w-10 h-10 rounded-full object-cover shadow-md shimmer" src="" alt="Testimoni 1">
+            <div>
+              <h4 class="font-montserrat font-bold text-xs text-netralTeks">Andini Kusuma</h4>
+              <div class="flex text-amber-500 mt-0.5">★★★★★</div>
+            </div>
+          </div>
+        </div>
+        <div class="shrink-0 w-[290px] p-5 bg-netralBg rounded-custom custom-shadow border border-gray-100">
+          <p class="text-xs text-gray-600 italic mb-4">"Gokil banget! Menantang dan memacu adrenalin. Peralatan lengkap, guide responsif. Recommended!"</p>
+          <div class="flex items-center gap-3">
+            <img data-slot="testimoni_2" class="w-10 h-10 rounded-full object-cover shadow-md shimmer" src="" alt="Testimoni 2">
+            <div>
+              <h4 class="font-montserrat font-bold text-xs text-netralTeks">Budi Setyawan</h4>
+              <div class="flex text-amber-500 mt-0.5">★★★★★</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-[#0A2540] text-gray-300 px-6 py-8 flex flex-col items-center space-y-5 mt-auto">
+      <div class="flex flex-col items-center text-center">
+        <span class="text-[10px] text-secondary font-bold tracking-widest uppercase mb-1">Dikembangkan oleh</span>
+        <h3 class="text-sm font-montserrat font-bold text-white tracking-widest">TEPAS SEUWEU STUDIO</h3>
+      </div>
+      <div class="w-full h-[1px] bg-blue-950"></div>
+      <div class="text-center">
+        <h4 class="font-montserrat font-bold text-[11px] text-white tracking-wider">SANGGARA</h4>
+        <p class="text-[10px] text-gray-400">© 2026 Tepas Seuweu — Petualangan Sungai Nusantara</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    
+    let sb = null;
+    try {
+      if (SUPABASE_URL && SUPABASE_KEY) {
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (err) { console.error("Gagal init Supabase:", err); }
+
+    function formatRupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+    
+    function badgeLevel(level) {
+      const colors = { 'Pemula':'bg-secondary', 'Menengah':'bg-primary', 'Ekstrem':'bg-red-800' };
+      return `<span class="absolute top-3 left-3 ${colors[level]||'bg-gray-500'} text-white text-[10px] font-bold px-2 py-1 rounded">${level.toUpperCase()}</span>`;
+    }
+
+    async function muatFoto() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('photo_slots').select('slot_key, image_url');
+        if (error || !data) return;
+        data.forEach(slot => {
+          if (!slot.image_url) return;
+          const elements = document.querySelectorAll(`[data-slot="${slot.slot_key}"]`);
+          elements.forEach(el => {
+            if (el.tagName === 'IMG') {
+              el.src = slot.image_url;
+              el.classList.remove('shimmer');
+            } else if (el.id === 'heroSection') {
+              const bg = document.getElementById('heroBg');
+              if (bg) {
+                bg.style.backgroundImage = `url('${slot.image_url}')`;
+                bg.style.opacity = '1';
+                el.classList.remove('shimmer');
+              }
+            }
+          });
+        });
+      } catch (err) { console.error("Gagal muat foto:", err); }
+    }
+
+    async function muatPaket() {
+      const container = document.getElementById('paketFavoritList');
+      if (!sb) {
+        container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
+        return;
+      }
+      try {
+        const { data, error } = await sb.from('paket_wisata')
+          .select('*').eq('is_active', true).order('urutan').limit(3);
+        if (error || !data || data.length === 0) {
+          container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
+          return;
+        }
+        container.innerHTML = data.map(p => `
+          <div class="bg-white rounded-custom overflow-hidden custom-shadow border border-gray-100">
+            <div class="relative h-44 bg-cover bg-center ${!p.image_url ? 'shimmer' : ''}" style="${p.image_url ? `background-image:url('${p.image_url}')` : ''}">
+              ${badgeLevel(p.level)}
+            </div>
+            <div class="p-4 space-y-3">
+              <h3 class="font-montserrat font-bold text-base text-netralTeks">${p.nama}</h3>
+              <div class="flex flex-wrap gap-2 text-gray-500 text-[11px]">
+                <span>${p.durasi}</span><span>•</span>
+                <span>Min. ${p.kapasitas_min} Orang</span><span>•</span>
+                <span>${p.lokasi}</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                <div class="flex flex-col">
+                  <span class="text-[10px] text-gray-500 uppercase">Mulai dari</span>
+                  <span class="font-montserrat font-bold text-accent text-lg">${formatRupiah(p.harga_per_orang)}<span class="text-[10px] text-gray-500 font-normal">/pax</span></span>
+                </div>
+                <a href="data-peserta.html?slug=${p.slug}" class="bg-primary text-white font-bold text-xs uppercase px-4 py-2.5 rounded-custom custom-shadow">PESAN</a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error("Gagal muat paket:", err);
+        container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
+      }
+    }
+
+    muatFoto();
+    muatPaket();
+  </script>
+</body>
+</html>

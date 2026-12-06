@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin - Sanggara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: 'Open Sans', sans-serif; background-color: #F5F5F5; color: #212121; }
+    h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
+    .app-container { max-width: 480px; margin: 0 auto; background-color: #fff; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+    .bg-primary { background-color: #0D47A1; }
+    .text-primary { color: #0D47A1; }
+    .bg-accent { background-color: #FF6F00; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl font-bold">S</div>
+      <h1 class="text-2xl text-primary mb-1">Admin Panel</h1>
+      <p class="text-sm text-gray-500">Masuk untuk mengelola Sanggara</p>
+    </div>
+
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-semibold mb-1">Email</label>
+        <input type="email" id="email" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1">Password</label>
+        <input type="password" id="password" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+      </div>
+      <button type="submit" id="loginBtn" class="w-full bg-accent text-white font-bold py-3 rounded-xl mt-4 hover:bg-orange-600 transition">
+        MASUK
+      </button>
+    </form>
+
+    <div id="errorMsg" class="mt-4 text-red-600 text-sm text-center hidden"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    
+    let sb = null;
+    try {
+      if (SUPABASE_URL && SUPABASE_KEY) {
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (err) { console.error("Gagal inisialisasi Supabase:", err); }
+
+    function showError(msg) {
+      const err = document.getElementById('errorMsg');
+      err.textContent = msg;
+      err.classList.remove('hidden');
+    }
+
+    window.addEventListener('load', async () => {
+      if (!sb) {
+        showError("Kredensial Supabase belum diisi. Edit SUPABASE_URL & SUPABASE_KEY di file ini.");
+        return;
+      }
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data.session) window.location.href = 'admin-dashboard.html';
+      } catch (err) { console.error("Gagal cek session:", err); }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) { showError("Supabase belum terhubung. Cek kredensial di file ini."); return; }
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      const err = document.getElementById('errorMsg');
+
+      btn.textContent = 'Memproses...';
+      btn.disabled = true;
+      err.classList.add('hidden');
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showError(error.message);
+          btn.textContent = 'MASUK';
+          btn.disabled = false;
+        } else {
+          window.location.href = 'admin-dashboard.html';
+        }
+      } catch (err) {
+        showError("Terjadi kesalahan: " + err.message);
+        btn.textContent = 'MASUK';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

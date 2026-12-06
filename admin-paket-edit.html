@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Paket — SANGGARA Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>body{font-family:'Open Sans',sans-serif;background:#e5e5e5;} .custom-shadow{box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05);}</style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[480px] bg-netralBg min-h-screen shadow-2xl relative flex flex-col border-x border-gray-100">
+    <header class="sticky top-0 z-50 h-[60px] bg-white px-4 flex items-center border-b border-gray-100 custom-shadow">
+      <a href="admin-paket.html" class="p-2 text-primary hover:bg-gray-100 rounded-full mr-2">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 id="pageTitle" class="font-montserrat font-bold text-lg text-primary">Tambah Paket</h1>
+    </header>
+
+    <main class="flex-1 p-4 space-y-4 pb-24">
+      <!-- FOTO -->
+      <div class="bg-white rounded-custom custom-shadow p-4">
+        <label class="block text-xs font-bold text-netralTeks mb-2">Foto Paket</label>
+        <div id="fotoPreview" class="aspect-video bg-gray-100 rounded-lg mb-3 flex items-center justify-center text-gray-400 bg-cover bg-center">
+          <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/></svg>
+        </div>
+        <input type="file" id="fileFoto" accept="image/*" class="hidden" onchange="handleFile()">
+        <button onclick="document.getElementById('fileFoto').click()" class="w-full bg-primary text-white font-bold text-sm py-2.5 rounded-custom active:scale-95">📷 Pilih Foto</button>
+      </div>
+
+      <!-- DATA -->
+      <div class="bg-white rounded-custom custom-shadow p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Nama Paket *</label>
+          <input id="nama" type="text" oninput="autoSlug()" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Slug URL *</label>
+          <input id="slug" type="text" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-mono focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          <p class="text-[10px] text-gray-500 mt-1">Huruf kecil, angka, strip saja</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Level *</label>
+          <select id="level" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+            <option>Pemula</option><option>Menengah</option><option>Ekstrem</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Durasi</label>
+          <input id="durasi" type="text" placeholder="contoh: 2 jam" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Lokasi</label>
+          <input id="lokasi" type="text" placeholder="contoh: Sungai Citarik, Sukabumi" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1">Kap. Min</label>
+            <input id="kapMin" type="number" value="4" min="1" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1">Kap. Max</label>
+            <input id="kapMax" type="number" value="8" min="1" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Harga per Orang *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">Rp</span>
+            <input id="harga" type="number" min="10000" value="250000" class="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" oninput="renderHarga()">
+          </div>
+          <p id="hargaFormatted" class="text-[11px] text-accent font-bold mt-1">Rp 250.000</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Deskripsi Singkat</label>
+          <textarea id="descSingkat" rows="2" maxlength="120" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></textarea>
+          <p class="text-[10px] text-gray-500 mt-1">Maks 120 karakter</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Deskripsi Lengkap</label>
+          <textarea id="descLengkap" rows="5" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-netralTeks mb-1">Urutan Tampil</label>
+          <input id="urutan" type="number" value="1" min="1" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          <p class="text-[10px] text-gray-500 mt-1">Angka kecil tampil lebih atas</p>
+        </div>
+        <label class="flex items-center gap-3 pt-2">
+          <input id="isActive" type="checkbox" checked class="w-5 h-5 accent-secondary">
+          <span class="text-sm font-bold text-netralTeks">Paket Aktif</span>
+        </label>
+      </div>
+    </main>
+
+    <div class="sticky bottom-0 bg-white border-t border-gray-100 p-4 flex gap-3">
+      <a href="admin-paket.html" class="flex-1 text-center py-3 border border-gray-300 text-netralTeks font-bold text-sm rounded-custom">BATAL</a>
+      <button onclick="simpan()" id="btnSimpan" class="flex-1 bg-accent text-white font-bold text-sm py-3 rounded-custom active:scale-95">SIMPAN</button>
+    </div>
+
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-[380px] w-[90%] p-4 rounded-custom shadow-xl border bg-white opacity-0 translate-y-20 pointer-events-none transition-all duration-300">
+      <p id="toastMsg" class="text-xs"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    let sb = null;
+    try { if (SUPABASE_URL && SUPABASE_KEY) sb = supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e){console.error(e);}
+
+    const toast = document.getElementById('toast'), toastMsg = document.getElementById('toastMsg');
+    function showToast(msg, isError=false){
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0','translate-y-20','pointer-events-none');
+      toast.classList.add(isError?'border-red-300':'border-green-300', isError?'bg-red-50':'bg-green-50');
+      setTimeout(()=>{ toast.classList.add('opacity-0','translate-y-20','pointer-events-none'); toast.classList.remove('border-red-300','border-green-300','bg-red-50','bg-green-50'); }, 3000);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const editId = params.get('id');
+    const isEdit = !!editId;
+    let currentImageUrl = '';
+
+    function autoSlug(){
+      if(isEdit) return;
+      const nama = document.getElementById('nama').value;
+      document.getElementById('slug').value = nama.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    }
+    function renderHarga(){
+      const v = parseInt(document.getElementById('harga').value) || 0;
+      document.getElementById('hargaFormatted').textContent = 'Rp ' + v.toLocaleString('id-ID');
+    }
+
+    async function cekSession(){
+      if(!sb){ alert("Kredensial Supabase belum diisi."); return false; }
+      const { data:{session} } = await sb.auth.getSession();
+      if(!session){ window.location.href='admin-login.html'; return false; }
+      return true;
+    }
+
+    async function muat(){
+      if(!(await cekSession())) return;
+      if(!isEdit) return;
+      document.getElementById('pageTitle').textContent = 'Edit Paket';
+      const { data, error } = await sb.from('paket_wisata').select('*').eq('id', editId).single();
+      if(error || !data){ showToast("Paket tidak ditemukan", true); return; }
+      document.getElementById('nama').value = data.nama;
+      document.getElementById('slug').value = data.slug;
+      document.getElementById('level').value = data.level;
+      document.getElementById('durasi').value = data.durasi || '';
+      document.getElementById('lokasi').value = data.lokasi || '';
+      document.getElementById('kapMin').value = data.kapasitas_min;
+      document.getElementById('kapMax').value = data.kapasitas_max;
+      document.getElementById('harga').value = data.harga_per_orang;
+      document.getElementById('descSingkat').value = data.deskripsi_singkat || '';
+      document.getElementById('descLengkap').value = data.deskripsi_lengkap || '';
+      document.getElementById('urutan').value = data.urutan;
+      document.getElementById('isActive').checked = data.is_active;
+      currentImageUrl = data.image_url || '';
+      if(currentImageUrl){
+        document.getElementById('fotoPreview').style.backgroundImage = `url('${currentImageUrl}')`;
+        document.getElementById('fotoPreview').innerHTML = '';
+      }
+      renderHarga();
+    }
+
+    async function handleFile(){
+      const file = document.getElementById('fileFoto').files[0];
+      if(!file) return;
+      if(file.size > 5*1024*1024){ showToast("Foto terlalu besar, maks 5MB", true); return; }
+      showToast("Mengunggah foto...");
+      try {
+        const slug = document.getElementById('slug').value || 'baru';
+        const ext = file.name.split('.').pop();
+        const fileName = `paket_${slug}_${Date.now()}.${ext}`;
+        const { error:upErr } = await sb.storage.from('sanggara-photos').upload(fileName, file, {upsert:true});
+        if(upErr) throw upErr;
+        const { data:urlData } = sb.storage.from('sanggara-photos').getPublicUrl(fileName);
+        currentImageUrl = urlData.publicUrl;
+        document.getElementById('fotoPreview').style.backgroundImage = `url('${currentImageUrl}')`;
+        document.getElementById('fotoPreview').innerHTML = '';
+        showToast("Foto berhasil diunggah ✓");
+      } catch(err){ showToast("Gagal upload: "+err.message, true); }
+    }
+
+    async function simpan(){
+      const nama = document.getElementById('nama').value.trim();
+      const slug = document.getElementById('slug').value.trim();
+      const harga = parseInt(document.getElementById('harga').value);
+      const kapMin = parseInt(document.getElementById('kapMin').value);
+      const kapMax = parseInt(document.getElementById('kapMax').value);
+
+      if(!nama){ showToast("Nama paket wajib diisi", true); return; }
+      if(!/^[a-z0-9-]+$/.test(slug)){ showToast("Slug hanya boleh huruf kecil, angka, strip", true); return; }
+      if(harga < 10000){ showToast("Harga minimal Rp 10.000", true); return; }
+      if(kapMin > kapMax){ showToast("Kapasitas min tidak boleh lebih besar dari max", true); return; }
+
+      const payload = {
+        nama, slug,
+        level: document.getElementById('level').value,
+        durasi: document.getElementById('durasi').value,
+        lokasi: document.getElementById('lokasi').value,
+        kapasitas_min: kapMin, kapasitas_max: kapMax,
+        harga_per_orang: harga,
+        deskripsi_singkat: document.getElementById('descSingkat').value,
+        deskripsi_lengkap: document.getElementById('descLengkap').value,
+        urutan: parseInt(document.getElementById('urutan').value) || 1,
+        is_active: document.getElementById('isActive').checked,
+        image_url: currentImageUrl,
+        updated_at: new Date().toISOString()
+      };
+
+      document.getElementById('btnSimpan').disabled = true;
+      document.getElementById('btnSimpan').textContent = 'MENYIMPAN...';
+
+      try {
+        const { error } = isEdit
+          ? await sb.from('paket_wisata').update(payload).eq('id', editId)
+          : await sb.from('paket_wisata').insert([payload]);
+        if(error) throw error;
+        showToast("Paket berhasil disimpan ✓");
+        setTimeout(()=>{ window.location.href='admin-paket.html'; }, 1000);
+      } catch(err){
+        showToast("Gagal: "+err.message, true);
+        document.getElementById('btnSimpan').disabled = false;
+        document.getElementById('btnSimpan').textContent = 'SIMPAN';
+      }
+    }
+
+    muat();
+  </script>
+</body>
+</html>

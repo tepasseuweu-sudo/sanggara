@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isi Data Pemesan — SANGGARA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>
+    body{font-family:'Open Sans',sans-serif;background:#e5e5e5;}
+    .custom-shadow{box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05);}
+    .sticky-shadow{box-shadow:0 -4px 16px rgba(0,0,0,0.08);}
+    input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+    input[type="number"]{-moz-appearance:textfield;}
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[420px] bg-white min-h-screen shadow-2xl relative flex flex-col border-x border-gray-100">
+    <header class="sticky top-0 z-50 h-[60px] bg-white px-4 flex items-center border-b border-gray-100 custom-shadow">
+      <a href="daftar-paket.html" class="p-2 text-primary hover:bg-gray-100 rounded-full mr-2">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 class="font-montserrat font-bold text-lg text-primary">Pesan Paket</h1>
+    </header>
+
+    <!-- PROGRESS BAR -->
+    <section class="bg-white px-6 py-4 border-b border-gray-100">
+      <div class="flex items-center justify-between relative">
+        <div class="absolute left-6 right-6 top-4 h-0.5 bg-gray-200 z-0"></div>
+        <div class="absolute left-6 w-[50%] top-4 h-0.5 bg-primary z-0"></div>
+        <div class="flex flex-col items-center z-10"><span class="w-8 h-8 rounded-full bg-primary text-white flex justify-center items-center font-bold text-xs">1</span><span class="text-[11px] font-bold text-primary mt-1">Data</span></div>
+        <div class="flex flex-col items-center z-10"><span class="w-8 h-8 rounded-full bg-white border-2 border-gray-200 text-gray-400 flex justify-center items-center font-bold text-xs">2</span><span class="text-[11px] text-gray-400 mt-1">Bayar</span></div>
+        <div class="flex flex-col items-center z-10"><span class="w-8 h-8 rounded-full bg-white border-2 border-gray-200 text-gray-400 flex justify-center items-center font-bold text-xs">3</span><span class="text-[11px] text-gray-400 mt-1">E-Tiket</span></div>
+      </div>
+    </section>
+
+    <!-- KARTU PAKET -->
+    <section class="p-4">
+      <div id="cardPaket" class="bg-netralBg rounded-custom p-3 border border-gray-200 flex items-center gap-3 custom-shadow">
+        <div class="w-16 h-16 bg-gray-200 rounded-custom shrink-0 animate-pulse"></div>
+        <div class="flex-1"><div class="h-3 w-1/2 bg-gray-200 rounded animate-pulse mb-2"></div><div class="h-4 w-3/4 bg-gray-200 rounded animate-pulse"></div></div>
+      </div>
+    </section>
+
+    <!-- FORM -->
+    <form id="bookingForm" class="flex-1 flex flex-col">
+      <section class="px-4 pb-6 space-y-4">
+        <div><label class="block text-xs font-bold mb-1">Nama Lengkap *</label><input id="nama" type="text" required class="w-full border border-gray-300 rounded-custom p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></div>
+        <div><label class="block text-xs font-bold mb-1">Nomor WhatsApp *</label><input id="wa" type="tel" required placeholder="08xxxxxxxxxx" class="w-full border border-gray-300 rounded-custom p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></div>
+        <div><label class="block text-xs font-bold mb-1">Email *</label><input id="email" type="email" required class="w-full border border-gray-300 rounded-custom p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold mb-1">Tanggal</label><input id="tanggal" type="date" required class="w-full border border-gray-300 rounded-custom p-3 text-xs focus:border-primary focus:ring-1 focus:ring-primary outline-none"></div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Peserta</label>
+            <div class="flex items-center justify-between h-[46px] border border-gray-300 bg-white rounded-custom px-2">
+              <button type="button" onclick="dec()" class="w-8 h-8 rounded-lg bg-gray-100 active:scale-95">−</button>
+              <input id="peserta" type="number" value="4" readonly class="w-10 text-center font-bold outline-none">
+              <button type="button" onclick="inc()" class="w-8 h-8 rounded-lg bg-gray-100 active:scale-95">+</button>
+            </div>
+          </div>
+        </div>
+        <p id="hintKapasitas" class="text-[10px] text-gray-500 -mt-2">—</p>
+        <div><label class="block text-xs font-bold mb-1">Catatan (opsional)</label><textarea id="catatan" rows="2" class="w-full border border-gray-300 rounded-custom p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"></textarea></div>
+      </section>
+
+      <!-- RINGKASAN -->
+      <section class="px-4 pb-6">
+        <div class="bg-netralBg rounded-custom p-4 border border-gray-200 space-y-3">
+          <h4 class="font-bold text-xs uppercase pb-2 border-b border-gray-300">Ringkasan Biaya</h4>
+          <div class="flex justify-between text-xs text-gray-600"><span id="detailLabel">—</span><span id="subtotal">—</span></div>
+          <div class="flex justify-between text-xs text-gray-600 pb-2 border-b border-gray-200"><span>Biaya Layanan</span><span>Rp 10.000</span></div>
+          <div class="flex justify-between items-center pt-1"><span class="font-bold text-xs uppercase">Total</span><span id="grandTotal" class="font-montserrat font-bold text-accent text-lg">—</span></div>
+        </div>
+      </section>
+
+      <div class="sticky bottom-0 bg-white border-t border-gray-100 p-4 sticky-shadow">
+        <button type="submit" class="w-full h-14 bg-accent text-white font-bold rounded-custom uppercase tracking-wide custom-shadow">LANJUT KE PEMBAYARAN →</button>
+        <p class="text-[10px] text-gray-500 text-center mt-2">💧 Dana ditahan sampai Anda tiba · 🔒 Aman via OrderHero</p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    let sb = null;
+    try { if (SUPABASE_URL && SUPABASE_KEY) sb = supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e){console.error(e);}
+
+    const slug = new URLSearchParams(location.search).get('slug');
+    if(!slug){ window.location.href = 'daftar-paket.html'; }
+
+    const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const BIAYA_LAYANAN = 10000;
+    let paket = null;
+
+    async function muat(){
+      if(!sb){ alert("Koneksi database belum siap"); return; }
+      const { data, error } = await sb.from('paket_wisata').select('*').eq('slug', slug).single();
+      if(error || !data){ alert("Paket tidak ditemukan"); window.location.href='daftar-paket.html'; return; }
+      paket = data;
+      renderCard();
+      initForm();
+      hitung();
+    }
+
+    function renderCard(){
+      const levelColor = {'Pemula':'text-green-700','Menengah':'text-blue-700','Ekstrem':'text-red-800'};
+      document.getElementById('cardPaket').innerHTML = `
+        <div class="w-16 h-16 bg-gray-200 rounded-custom shrink-0 bg-cover bg-center" style="${paket.image_url?`background-image:url('${paket.image_url}')`:''}"></div>
+        <div class="flex-1 min-w-0">
+          <span class="text-[10px] ${levelColor[paket.level]||'text-gray-600'} font-bold uppercase tracking-wider">${paket.level} • ${paket.durasi}</span>
+          <h3 class="font-montserrat font-bold text-sm text-netralTeks truncate">${paket.nama}</h3>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-xs text-gray-500">${paket.lokasi||'—'}</span>
+            <span class="font-montserrat font-bold text-accent text-sm">${formatRp(paket.harga_per_orang)}<span class="text-[9px] text-gray-500 font-normal">/pax</span></span>
+          </div>
+        </div>`;
+    }
+
+    function initForm(){
+      document.getElementById('peserta').value = paket.kapasitas_min;
+      document.getElementById('hintKapasitas').textContent = `💡 Peserta ${paket.kapasitas_min}–${paket.kapasitas_max} orang.`;
+      document.getElementById('tanggal').min = new Date().toISOString().split('T')[0];
+    }
+
+    function hitung(){
+      const n = parseInt(document.getElementById('peserta').value);
+      const sub = paket.harga_per_orang * n;
+      const tot = sub + BIAYA_LAYANAN;
+      document.getElementById('detailLabel').textContent = `${formatRp(paket.harga_per_orang)} × ${n} Orang`;
+      document.getElementById('subtotal').textContent = formatRp(sub);
+      document.getElementById('grandTotal').textContent = formatRp(tot);
+    }
+
+    function inc(){
+      const el = document.getElementById('peserta');
+      if(parseInt(el.value) < paket.kapasitas_max){ el.value = parseInt(el.value)+1; hitung(); }
+    }
+    function dec(){
+      const el = document.getElementById('peserta');
+      if(parseInt(el.value) > paket.kapasitas_min){ el.value = parseInt(el.value)-1; hitung(); }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      alert("Siap! Tahap pembayaran via OrderHero akan dipasang di langkah selanjutnya.");
+      // Nanti di sini: simpan pesanan ke Supabase + redirect ke OrderHero PayLink
+    });
+
+    muat();
+  </script>
+</body>
+</html>

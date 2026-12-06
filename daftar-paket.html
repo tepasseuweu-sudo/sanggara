@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilih Paket — SANGGARA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>
+    body{font-family:'Open Sans',sans-serif;background:#e5e5e5;}
+    .custom-shadow{box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05);}
+    .no-scrollbar::-webkit-scrollbar{display:none;} .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;}
+    @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+    .shimmer{background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);background-size:200% 100%;animation:shimmer 1.5s infinite linear;}
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[420px] bg-netralBg min-h-screen shadow-2xl relative flex flex-col overflow-y-auto no-scrollbar border-x border-gray-100 pb-20">
+    <header class="sticky top-0 z-50 h-[60px] bg-white px-4 flex items-center border-b border-gray-100 custom-shadow">
+      <a href="index.html" class="p-2 text-primary hover:bg-gray-100 rounded-full mr-2">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 class="font-montserrat font-bold text-lg text-primary">Pilih Paket Wisata</h1>
+    </header>
+
+    <div class="bg-white py-3 px-4 border-b border-gray-100 sticky top-[60px] z-40 flex gap-2 overflow-x-auto no-scrollbar">
+      <button class="chip shrink-0 px-4 py-2 bg-primary text-white text-xs font-bold rounded-full" data-level="semua">Semua</button>
+      <button class="chip shrink-0 px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Pemula">Pemula</button>
+      <button class="chip shrink-0 px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Menengah">Menengah</button>
+      <button class="chip shrink-0 px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Ekstrem">Ekstrem</button>
+    </div>
+
+    <main id="paketList" class="p-4 space-y-5">
+      <div class="bg-white rounded-custom overflow-hidden border border-gray-100">
+        <div class="h-48 shimmer"></div><div class="p-4 space-y-2"><div class="h-5 w-3/4 shimmer rounded"></div><div class="h-3 w-1/2 shimmer rounded"></div></div>
+      </div>
+    </main>
+
+    <a href="https://wa.me/6281234567890?text=Halo%20Sanggara" target="_blank" class="fixed bottom-5 right-[calc(50%-190px)] z-50 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.964 9.964 0 0 0 1.34 4.996L2 22l5.164-1.354a9.938 9.938 0 0 0 4.846 1.254h.004c5.507 0 9.99-4.478 9.991-9.984a9.97 9.97 0 0 0-2.923-7.065A9.923 9.923 0 0 0 12.012 2z"/></svg>
+    </a>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    let sb = null;
+    try { if (SUPABASE_URL && SUPABASE_KEY) sb = supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e){console.error(e);}
+
+    const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const badgeLevel = lvl => {
+      const c = {'Pemula':'bg-secondary','Menengah':'bg-primary','Ekstrem':'bg-red-800'};
+      return `<span class="absolute top-3 left-3 ${c[lvl]||'bg-gray-500'} text-white text-[10px] font-bold px-2.5 py-1 rounded">${lvl.toUpperCase()}</span>`;
+    };
+
+    let paketList = [];
+    let currentLevel = 'semua';
+
+    async function muat(){
+      const container = document.getElementById('paketList');
+      if(!sb){ container.innerHTML='<p class="text-center text-gray-500 py-8">Koneksi database belum siap</p>'; return; }
+      const { data, error } = await sb.from('paket_wisata').select('*').eq('is_active',true).order('urutan');
+      if(error || !data){ container.innerHTML='<p class="text-center text-gray-500 py-8">Gagal memuat paket</p>'; return; }
+      paketList = data;
+      render();
+    }
+
+    function render(){
+      const container = document.getElementById('paketList');
+      const filtered = currentLevel==='semua' ? paketList : paketList.filter(p=>p.level===currentLevel);
+      if(filtered.length===0){ container.innerHTML='<p class="text-center text-gray-500 py-8">Tidak ada paket untuk level ini</p>'; return; }
+      container.innerHTML = filtered.map(p=>`
+        <article class="bg-white rounded-custom overflow-hidden custom-shadow border border-gray-100">
+          <div class="relative h-48 bg-cover bg-center ${!p.image_url?'shimmer':''}" style="${p.image_url?`background-image:url('${p.image_url}')`:''}">
+            ${badgeLevel(p.level)}
+          </div>
+          <div class="p-4 space-y-3">
+            <h2 class="font-montserrat font-bold text-lg text-netralTeks">${p.nama}</h2>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
+              <span>⏱ ${p.durasi}</span>
+              <span>👥 ${p.kapasitas_min}-${p.kapasitas_max} Orang</span>
+              <span>📍 ${p.lokasi||'—'}</span>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">${p.deskripsi_singkat||''}</p>
+            <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+              <div><span class="text-[9px] uppercase text-gray-400">Mulai dari</span>
+                <div class="font-montserrat font-bold text-accent text-lg">${formatRp(p.harga_per_orang)}<span class="text-[10px] text-gray-500 font-normal">/pax</span></div>
+              </div>
+              <a href="data-peserta.html?slug=${p.slug}" class="px-5 py-2.5 bg-primary text-white font-bold text-xs rounded-custom uppercase">PESAN</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.chip').forEach(b=>{ b.classList.remove('bg-primary','text-white'); b.classList.add('bg-gray-100','text-gray-600'); });
+        btn.classList.add('bg-primary','text-white'); btn.classList.remove('bg-gray-100','text-gray-600');
+        currentLevel = btn.dataset.level;
+        render();
+      });
+    });
+
+    muat();
+  </script>
+</body>
+</html>
