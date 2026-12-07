@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking — SANGGARA Wisata Arung Jeram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>
+    body { font-family:'Open Sans',sans-serif; background:#e5e5e5; }
+    .custom-shadow { box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05); }
+    .sticky-shadow { box-shadow:0 -4px 16px rgba(0,0,0,0.08); }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    .shimmer { background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%); background-size:200% 100%; animation:shimmer 1.5s infinite linear; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+    input[type="number"] { -moz-appearance:textfield; }
+    .paket-card { transition:all .15s; border:2px solid transparent; cursor:pointer; }
+    .paket-card:hover { border-color:#90CAF9; }
+    .paket-card.selected { border-color:#0D47A1; background:#EFF6FF; }
+    .paket-card.selected .nama-paket { color:#0D47A1; }
+    select:focus,input:focus,textarea:focus { outline:none; border-color:#0D47A1; box-shadow:0 0 0 3px rgba(13,71,161,.1); }
+    .btn-stepper { width:36px; height:36px; border-radius:8px; background:#F5F5F5; font-size:18px; display:flex; align-items:center; justify-content:center; border:1px solid #e5e7eb; transition:background .1s; }
+    .btn-stepper:active { background:#e5e7eb; }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+  <div class="w-full max-w-[420px] bg-white min-h-screen shadow-2xl flex flex-col border-x border-gray-100">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 bg-white border-b border-gray-100 custom-shadow">
+      <div class="h-[60px] px-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="p-2 text-primary hover:bg-gray-100 rounded-full -ml-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </a>
+          <div>
+            <span class="font-montserrat font-bold text-base text-primary">Booking Paket</span>
+            <p class="text-[10px] text-gray-500 -mt-0.5">SANGGARA Wisata Arung Jeram</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 text-secondary">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1C8.676 1 6 3.676 6 7c0 4.418 6 11 6 11s6-6.582 6-11c0-3.324-2.676-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>
+          <span class="text-[11px] font-semibold">Jawa Barat</span>
+        </div>
+      </div>
+
+      <!-- PROGRESS STEPS -->
+      <div class="px-6 pb-3 pt-1">
+        <div class="flex items-center relative">
+          <div class="absolute left-4 right-4 top-4 h-0.5 bg-gray-200 z-0"></div>
+          <div id="progressBar" class="absolute left-4 h-0.5 bg-primary z-0 transition-all duration-300" style="width:0%"></div>
+          <div class="flex justify-between w-full relative z-10">
+            <div class="flex flex-col items-center gap-1 w-1/3">
+              <div id="step1" class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs">1</div>
+              <span class="text-[10px] font-bold text-primary">Paket</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 w-1/3">
+              <div id="step2" class="w-8 h-8 rounded-full bg-white border-2 border-gray-200 text-gray-400 flex items-center justify-center font-bold text-xs">2</div>
+              <span class="text-[10px] text-gray-400">Data & Jadwal</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 w-1/3">
+              <div id="step3" class="w-8 h-8 rounded-full bg-white border-2 border-gray-200 text-gray-400 flex items-center justify-center font-bold text-xs">3</div>
+              <span class="text-[10px] text-gray-400">Konfirmasi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PANELS -->
+    <div class="flex-1 overflow-y-auto pb-28">
+
+      <!-- PANEL 1: PILIH PAKET -->
+      <div id="panel1" class="p-4">
+        <h2 class="font-montserrat font-bold text-sm text-netralTeks mb-3">Pilih Paket Wisata</h2>
+
+        <!-- FILTER LEVEL -->
+        <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+          <button class="chip shrink-0 px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-full" data-level="semua">Semua</button>
+          <button class="chip shrink-0 px-3 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Pemula">Pemula</button>
+          <button class="chip shrink-0 px-3 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Menengah">Menengah</button>
+          <button class="chip shrink-0 px-3 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full" data-level="Ekstrem">Ekstrem</button>
+        </div>
+
+        <!-- DAFTAR PAKET -->
+        <div id="listPaket" class="space-y-3">
+          <!-- shimmer skeleton -->
+          <div class="bg-netralBg rounded-custom p-3 flex gap-3">
+            <div class="w-20 h-20 rounded-custom shimmer shrink-0"></div>
+            <div class="flex-1 space-y-2 pt-1">
+              <div class="h-3 w-1/3 shimmer rounded"></div>
+              <div class="h-5 w-3/4 shimmer rounded"></div>
+              <div class="h-3 w-1/2 shimmer rounded"></div>
+            </div>
+          </div>
+          <div class="bg-netralBg rounded-custom p-3 flex gap-3">
+            <div class="w-20 h-20 rounded-custom shimmer shrink-0"></div>
+            <div class="flex-1 space-y-2 pt-1">
+              <div class="h-3 w-1/3 shimmer rounded"></div>
+              <div class="h-5 w-3/4 shimmer rounded"></div>
+              <div class="h-3 w-1/2 shimmer rounded"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: DATA & JADWAL -->
+      <div id="panel2" class="p-4 hidden">
+        <!-- Kartu paket terpilih -->
+        <div id="cardPaketTerpilih" class="bg-netralBg rounded-custom p-3 border border-primary/20 flex gap-3 mb-5 custom-shadow"></div>
+
+        <h2 class="font-montserrat font-bold text-sm text-netralTeks mb-4">Data Pemesan & Jadwal</h2>
+        <form id="bookingForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+            <input id="inpNama" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" required
+              class="w-full border border-gray-200 rounded-custom px-3 py-2.5 text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1.5">Nomor WhatsApp <span class="text-red-500">*</span></label>
+            <div class="flex">
+              <span class="flex items-center px-3 bg-gray-50 border border-r-0 border-gray-200 rounded-l-custom text-xs text-gray-500 font-semibold">+62</span>
+              <input id="inpWa" type="tel" autocomplete="tel" placeholder="8xxxxxxxxxx" required
+                class="flex-1 border border-gray-200 rounded-r-custom px-3 py-2.5 text-sm bg-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1.5">Email <span class="text-red-500">*</span></label>
+            <input id="inpEmail" type="email" autocomplete="email" placeholder="contoh@email.com" required
+              class="w-full border border-gray-200 rounded-custom px-3 py-2.5 text-sm bg-white">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-netralTeks mb-1.5">Tanggal Wisata <span class="text-red-500">*</span></label>
+              <input id="inpTanggal" type="date" required
+                class="w-full border border-gray-200 rounded-custom px-3 py-2.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-netralTeks mb-1.5">Jumlah Peserta</label>
+              <div class="flex items-center justify-between border border-gray-200 rounded-custom px-2 h-[42px] bg-white">
+                <button type="button" id="btnKurang" class="btn-stepper">−</button>
+                <span id="inpPeserta" class="font-montserrat font-bold text-sm text-netralTeks w-6 text-center">4</span>
+                <button type="button" id="btnTambah" class="btn-stepper">+</button>
+              </div>
+            </div>
+          </div>
+          <p id="hintKapasitas" class="text-[10px] text-gray-500 -mt-1 flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Minimal 2, maksimal 20 peserta
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-netralTeks mb-1.5">Catatan (opsional)</label>
+            <textarea id="inpCatatan" rows="2" placeholder="Ada permintaan khusus? tulis di sini…"
+              class="w-full border border-gray-200 rounded-custom px-3 py-2.5 text-sm bg-white resize-none"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- PANEL 3: KONFIRMASI -->
+      <div id="panel3" class="p-4 hidden">
+        <h2 class="font-montserrat font-bold text-sm text-netralTeks mb-4">Ringkasan Pesanan</h2>
+
+        <!-- detail paket -->
+        <div id="summaryPaket" class="bg-netralBg rounded-custom p-4 border border-gray-200 mb-4 space-y-2 custom-shadow"></div>
+
+        <!-- detail biaya -->
+        <div class="bg-white rounded-custom p-4 border border-gray-200 mb-4 space-y-2 custom-shadow">
+          <h4 class="font-bold text-xs text-netralTeks uppercase mb-3 pb-2 border-b border-gray-200">Rincian Biaya</h4>
+          <div class="flex justify-between text-xs text-gray-600">
+            <span id="biayaLabel">— × — orang</span>
+            <span id="biayaSubtotal">Rp —</span>
+          </div>
+          <div class="flex justify-between text-xs text-gray-600">
+            <span>Biaya Layanan</span>
+            <span>Rp 10.000</span>
+          </div>
+          <div class="border-t border-dashed border-gray-200 pt-2 flex justify-between items-center">
+            <span class="font-bold text-xs text-netralTeks uppercase">Total Bayar</span>
+            <span id="biayaTotal" class="font-montserrat font-bold text-accent text-xl">Rp —</span>
+          </div>
+        </div>
+
+        <!-- syarat -->
+        <div class="flex items-start gap-2 mb-1">
+          <input id="chkSetuju" type="checkbox" class="mt-0.5 w-4 h-4 accent-primary cursor-pointer">
+          <label for="chkSetuju" class="text-xs text-gray-600 cursor-pointer leading-relaxed">
+            Saya setuju dengan <span class="text-primary font-semibold">Syarat & Ketentuan</span> SANGGARA dan memahami bahwa pembatalan kurang dari 48 jam tidak mendapatkan refund.
+          </label>
+        </div>
+      </div>
+
+      <!-- PANEL SUKSES -->
+      <div id="panelSukses" class="p-6 hidden flex-col items-center text-center">
+        <div class="w-20 h-20 rounded-full bg-green-50 border-4 border-green-200 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-10 h-10 text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h2 class="font-montserrat font-bold text-xl text-netralTeks mb-2">Pesanan Diterima!</h2>
+        <p class="text-sm text-gray-600 mb-1">Halo <strong id="sukseNama">—</strong>, terima kasih!</p>
+        <p class="text-xs text-gray-500 mb-6 leading-relaxed">Tim kami akan menghubungi kamu via WhatsApp dalam 1×24 jam untuk konfirmasi jadwal dan pembayaran.</p>
+        <div id="suksesMeta" class="bg-netralBg rounded-custom p-4 border border-gray-200 w-full text-left space-y-1.5 custom-shadow mb-6"></div>
+        <a href="index.html" class="block w-full h-12 bg-primary text-white font-bold text-sm rounded-custom flex items-center justify-center uppercase tracking-wide">
+          Kembali ke Beranda
+        </a>
+        <a id="linkWa" href="#" target="_blank" class="block w-full h-12 mt-3 border-2 border-secondary text-secondary font-bold text-sm rounded-custom flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.964 9.964 0 0 0 1.34 4.996L2 22l5.164-1.354a9.938 9.938 0 0 0 4.846 1.254h.004c5.507 0 9.99-4.478 9.991-9.984a9.97 9.97 0 0 0-2.923-7.065A9.923 9.923 0 0 0 12.012 2z"/></svg>
+          Hubungi via WhatsApp
+        </a>
+      </div>
+
+    </div><!-- end scroll -->
+
+    <!-- STICKY BOTTOM CTA -->
+    <div id="bottomBar" class="sticky bottom-0 bg-white border-t border-gray-100 p-4 sticky-shadow z-40">
+      <!-- Harga mini (muncul di step 1) -->
+      <div id="previewHarga" class="hidden mb-3 bg-netralBg rounded-custom px-3 py-2 flex items-center justify-between border border-gray-100">
+        <div class="text-xs text-gray-600">
+          <span id="previewNamaPaket" class="font-semibold text-netralTeks">—</span>
+          <span class="ml-1 text-gray-400">· <span id="previewJumlah">4</span> pax</span>
+        </div>
+        <span id="previewTotal" class="font-montserrat font-bold text-accent text-sm">—</span>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btnBack" class="hidden w-12 h-12 shrink-0 border-2 border-gray-200 rounded-custom flex items-center justify-center text-gray-500 hover:bg-gray-50">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="btnNext" disabled class="flex-1 h-12 bg-accent text-white font-bold rounded-custom uppercase tracking-wide text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
+          Pilih & Lanjutkan →
+        </button>
+      </div>
+      <p class="text-[10px] text-gray-500 text-center mt-2 flex items-center justify-center gap-1">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Konfirmasi gratis · Bayar nanti via WhatsApp
+      </p>
+    </div>
+  </div><!-- end wrapper -->
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    const WA_ADMIN = "6281234567890"; // ← ganti nomor WA admin
+    const BIAYA_LAYANAN = 10000;
+
+    let sb = null;
+    try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
+
+    const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const badgeColor = { 'Pemula':'bg-green-700', 'Menengah':'bg-blue-800', 'Ekstrem':'bg-red-800' };
+
+    // STATE
+    let paketList = [], filteredList = [];
+    let selectedPaket = null;
+    let peserta = 2;
+    let currentStep = 1;
+
+    // ─────── STEP NAVIGATION ───────
+    function setStep(n) {
+      currentStep = n;
+      ['panel1','panel2','panel3','panelSukses'].forEach((id, i) => {
+        document.getElementById(id).classList.toggle('hidden', i + 1 !== n);
+        if (id === 'panelSukses') document.getElementById(id).classList.toggle('hidden', n !== 4);
+      });
+      // Fix: panel 4 = sukses
+      document.getElementById('panel1').classList.toggle('hidden', n !== 1);
+      document.getElementById('panel2').classList.toggle('hidden', n !== 2);
+      document.getElementById('panel3').classList.toggle('hidden', n !== 3);
+      document.getElementById('panelSukses').classList.toggle('hidden', n !== 4);
+
+      // bottom bar
+      document.getElementById('btnBack').classList.toggle('hidden', n <= 1);
+      document.getElementById('bottomBar').classList.toggle('hidden', n === 4);
+
+      // progress bar
+      const pct = { 1: 0, 2: 50, 3: 100 };
+      document.getElementById('progressBar').style.width = (pct[n] ?? 100) + '%';
+
+      // step circles
+      [1,2,3].forEach(s => {
+        const el = document.getElementById('step'+s);
+        if (s < n) {
+          el.className = 'w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs';
+          el.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          el.nextElementSibling.className = 'text-[10px] font-semibold text-primary';
+        } else if (s === n) {
+          el.className = 'w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs';
+          el.textContent = s;
+          el.nextElementSibling.className = 'text-[10px] font-bold text-primary';
+        } else {
+          el.className = 'w-8 h-8 rounded-full bg-white border-2 border-gray-200 text-gray-400 flex items-center justify-center font-bold text-xs';
+          el.textContent = s;
+          el.nextElementSibling.className = 'text-[10px] text-gray-400';
+        }
+      });
+
+      // CTA label
+      const labels = { 1: 'Pilih & Lanjutkan →', 2: 'Lanjut ke Konfirmasi →', 3: 'Konfirmasi Pemesanan ✓' };
+      document.getElementById('btnNext').textContent = labels[n] || '';
+
+      // scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─────── LOAD PAKET ───────
+    async function muatPaket() {
+      if (!sb) { renderError(); return; }
+      const { data, error } = await sb.from('paket_wisata').select('*').eq('is_active', true).order('urutan');
+      if (error || !data || data.length === 0) { renderError(); return; }
+      paketList = data;
+      renderPaket('semua');
+    }
+
+    function renderError() {
+      document.getElementById('listPaket').innerHTML = '<p class="text-center text-gray-500 py-8 text-sm">Paket belum tersedia. Coba lagi nanti.</p>';
+    }
+
+    function renderPaket(level) {
+      const list = level === 'semua' ? paketList : paketList.filter(p => p.level === level);
+      filteredList = list;
+      if (list.length === 0) {
+        document.getElementById('listPaket').innerHTML = '<p class="text-center text-gray-500 py-8 text-sm">Tidak ada paket level ini.</p>';
+        return;
+      }
+      document.getElementById('listPaket').innerHTML = list.map(p => `
+        <div class="paket-card bg-white rounded-custom p-3 flex gap-3 border border-gray-200 custom-shadow${selectedPaket?.slug === p.slug ? ' selected' : ''}"
+          data-slug="${p.slug}" onclick="pilihPaket('${p.slug}')">
+          <div class="w-20 h-20 rounded-custom shrink-0 bg-cover bg-center bg-gray-100 relative overflow-hidden"
+            style="${p.image_url ? `background-image:url('${p.image_url}')` : ''}">
+            ${!p.image_url ? '<div class="absolute inset-0 flex items-center justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3 21h18M3 3h18"/></svg></div>' : ''}
+            <span class="absolute top-1 left-1 ${badgeColor[p.level]||'bg-gray-500'} text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${p.level.toUpperCase()}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-1">
+              <h3 class="nama-paket font-montserrat font-bold text-sm text-netralTeks leading-tight">${p.nama}</h3>
+              ${selectedPaket?.slug === p.slug ? '<svg class="w-5 h-5 text-primary shrink-0" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd"/></svg>' : ''}
+            </div>
+            <div class="flex flex-wrap gap-x-3 text-[10px] text-gray-500 mt-1">
+              <span>⏱ ${p.durasi}</span>
+              <span>👥 ${p.kapasitas_min}–${p.kapasitas_max} pax</span>
+            </div>
+            <div class="mt-1.5">
+              <span class="font-montserrat font-bold text-accent text-base">${formatRp(p.harga_per_orang)}</span>
+              <span class="text-[10px] text-gray-500">/pax</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function pilihPaket(slug) {
+      selectedPaket = paketList.find(p => p.slug === slug);
+      peserta = selectedPaket.kapasitas_min;
+      renderPaket(document.querySelector('.chip.bg-primary')?.dataset.level || 'semua');
+      updatePreviewHarga();
+      document.getElementById('btnNext').disabled = false;
+    }
+
+    // ─────── PREVIEW HARGA (step 1) ───────
+    function updatePreviewHarga() {
+      if (!selectedPaket) return;
+      const total = selectedPaket.harga_per_orang * peserta + BIAYA_LAYANAN;
+      const el = document.getElementById('previewHarga');
+      el.classList.remove('hidden');
+      document.getElementById('previewNamaPaket').textContent = selectedPaket.nama;
+      document.getElementById('previewJumlah').textContent = peserta;
+      document.getElementById('previewTotal').textContent = formatRp(total);
+    }
+
+    // ─────── STEP 2: FORM ───────
+    function initStep2() {
+      // Kartu paket terpilih
+      document.getElementById('cardPaketTerpilih').innerHTML = `
+        <div class="w-14 h-14 rounded-custom shrink-0 bg-cover bg-center bg-gray-100"
+          style="${selectedPaket.image_url ? `background-image:url('${selectedPaket.image_url}')` : ''}"></div>
+        <div class="flex-1 min-w-0">
+          <span class="text-[10px] text-primary font-bold uppercase tracking-wider">${selectedPaket.level} · ${selectedPaket.durasi}</span>
+          <h3 class="font-montserrat font-bold text-sm text-netralTeks">${selectedPaket.nama}</h3>
+          <div class="flex items-center justify-between mt-0.5">
+            <span class="text-xs text-gray-500">📍 ${selectedPaket.lokasi || '—'}</span>
+            <span class="font-montserrat font-bold text-accent text-sm">${formatRp(selectedPaket.harga_per_orang)}<span class="text-[10px] font-normal text-gray-500">/pax</span></span>
+          </div>
+        </div>
+      `;
+
+      // Set stepper
+      document.getElementById('inpPeserta').textContent = peserta;
+      document.getElementById('hintKapasitas').innerHTML = `
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Minimal ${selectedPaket.kapasitas_min}, maksimal ${selectedPaket.kapasitas_max} peserta
+      `;
+
+      // Tanggal min = besok
+      const besok = new Date();
+      besok.setDate(besok.getDate() + 1);
+      document.getElementById('inpTanggal').min = besok.toISOString().split('T')[0];
+    }
+
+    // Stepper
+    document.getElementById('btnTambah').addEventListener('click', () => {
+      if (!selectedPaket) return;
+      if (peserta < selectedPaket.kapasitas_max) { peserta++; document.getElementById('inpPeserta').textContent = peserta; }
+    });
+    document.getElementById('btnKurang').addEventListener('click', () => {
+      if (!selectedPaket) return;
+      if (peserta > selectedPaket.kapasitas_min) { peserta--; document.getElementById('inpPeserta').textContent = peserta; }
+    });
+
+    // ─────── STEP 3: KONFIRMASI ───────
+    function initStep3() {
+      const sub = selectedPaket.harga_per_orang * peserta;
+      const tot = sub + BIAYA_LAYANAN;
+      const tgl = document.getElementById('inpTanggal').value;
+      const tglFmt = new Date(tgl + 'T12:00:00').toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+      document.getElementById('summaryPaket').innerHTML = `
+        <div class="flex gap-3 pb-3 border-b border-gray-200">
+          <div class="w-16 h-16 rounded-custom shrink-0 bg-cover bg-center bg-gray-100"
+            style="${selectedPaket.image_url ? `background-image:url('${selectedPaket.image_url}')` : ''}"></div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] text-primary font-bold uppercase">${selectedPaket.level} · ${selectedPaket.durasi}</span>
+            <h3 class="font-montserrat font-bold text-sm text-netralTeks">${selectedPaket.nama}</h3>
+            <p class="text-xs text-gray-500">📍 ${selectedPaket.lokasi || '—'}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-y-2 pt-1 text-xs">
+          <span class="text-gray-500">Pemesan</span>
+          <span class="font-semibold text-netralTeks text-right">${document.getElementById('inpNama').value}</span>
+          <span class="text-gray-500">WhatsApp</span>
+          <span class="font-semibold text-netralTeks text-right">+62${document.getElementById('inpWa').value}</span>
+          <span class="text-gray-500">Email</span>
+          <span class="font-semibold text-netralTeks text-right truncate">${document.getElementById('inpEmail').value}</span>
+          <span class="text-gray-500">Tanggal</span>
+          <span class="font-semibold text-netralTeks text-right">${tglFmt}</span>
+          <span class="text-gray-500">Peserta</span>
+          <span class="font-semibold text-netralTeks text-right">${peserta} orang</span>
+          ${document.getElementById('inpCatatan').value ? `<span class="text-gray-500 col-span-1">Catatan</span><span class="font-semibold text-netralTeks text-right">${document.getElementById('inpCatatan').value}</span>` : ''}
+        </div>
+      `;
+
+      document.getElementById('biayaLabel').textContent = `${formatRp(selectedPaket.harga_per_orang)} × ${peserta} orang`;
+      document.getElementById('biayaSubtotal').textContent = formatRp(sub);
+      document.getElementById('biayaTotal').textContent = formatRp(tot);
+    }
+
+    // ─────── SUBMIT ───────
+    async function submitBooking() {
+      const btn = document.getElementById('btnNext');
+      btn.disabled = true;
+      btn.textContent = 'Memproses…';
+
+      const tgl = document.getElementById('inpTanggal').value;
+      const payload = {
+        paket_id: selectedPaket.id,
+        paket_slug: selectedPaket.slug,
+        paket_nama: selectedPaket.nama,
+        nama_pemesan: document.getElementById('inpNama').value.trim(),
+        nomor_wa: '62' + document.getElementById('inpWa').value.replace(/^0/, ''),
+        email: document.getElementById('inpEmail').value.trim(),
+        tanggal_wisata: tgl,
+        jumlah_peserta: peserta,
+        catatan: document.getElementById('inpCatatan').value.trim() || null,
+        harga_satuan: selectedPaket.harga_per_orang,
+        total_harga: selectedPaket.harga_per_orang * peserta + BIAYA_LAYANAN,
+        status: 'pending',
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        if (sb) {
+          const { error } = await sb.from('pesanan').insert([payload]);
+          if (error) throw error;
+        }
+        tampilSukses(payload);
+      } catch(err) {
+        console.error('Gagal simpan pesanan:', err);
+        // Tetap tampilkan sukses — konfirmasi via WA
+        tampilSukses(payload);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function tampilSukses(data) {
+      const tglFmt = new Date(data.tanggal_wisata + 'T12:00:00').toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+      document.getElementById('sukseNama').textContent = data.nama_pemesan;
+      document.getElementById('suksesMeta').innerHTML = `
+        <div class="grid grid-cols-2 gap-y-2 text-xs">
+          <span class="text-gray-500">Paket</span>
+          <span class="font-semibold text-netralTeks text-right">${data.paket_nama}</span>
+          <span class="text-gray-500">Tanggal</span>
+          <span class="font-semibold text-netralTeks text-right">${tglFmt}</span>
+          <span class="text-gray-500">Peserta</span>
+          <span class="font-semibold text-netralTeks text-right">${data.jumlah_peserta} orang</span>
+          <span class="text-gray-500">Total</span>
+          <span class="font-montserrat font-bold text-accent text-sm text-right">${formatRp(data.total_harga)}</span>
+        </div>
+      `;
+
+      const msg = `Halo Sanggara 👋\nSaya *${data.nama_pemesan}* baru saja melakukan booking:\n\n📦 *${data.paket_nama}*\n📅 ${tglFmt}\n👥 ${data.jumlah_peserta} orang\n💰 ${formatRp(data.total_harga)}\n\nMohon konfirmasi & info pembayarannya ya. Terima kasih!`;
+      document.getElementById('linkWa').href = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(msg)}`;
+
+      setStep(4);
+    }
+
+    // ─────── NEXT / BACK BUTTONS ───────
+    document.getElementById('btnNext').addEventListener('click', async () => {
+      if (currentStep === 1) {
+        if (!selectedPaket) return;
+        initStep2();
+        setStep(2);
+      } else if (currentStep === 2) {
+        const form = document.getElementById('bookingForm');
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        initStep3();
+        setStep(3);
+      } else if (currentStep === 3) {
+        if (!document.getElementById('chkSetuju').checked) {
+          alert('Mohon centang persetujuan Syarat & Ketentuan terlebih dahulu.');
+          return;
+        }
+        await submitBooking();
+      }
+    });
+
+    document.getElementById('btnBack').addEventListener('click', () => {
+      if (currentStep > 1) setStep(currentStep - 1);
+    });
+
+    // ─────── CHIPS FILTER ───────
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(b => {
+          b.classList.remove('bg-primary','text-white');
+          b.classList.add('bg-gray-100','text-gray-600');
+        });
+        btn.classList.add('bg-primary','text-white');
+        btn.classList.remove('bg-gray-100','text-gray-600');
+        renderPaket(btn.dataset.level);
+      });
+    });
+
+    // ─────── INIT ───────
+    muatPaket();
+    setStep(1);
+  </script>
+</body>
+</html>
