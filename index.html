@@ -1,231 +1,711 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SANGGARA — Reservasi Wisata Arung Jeram</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    tailwind.config = {
-      theme: { extend: {
-        fontFamily: { montserrat: ['Montserrat','sans-serif'], opensans: ['Open Sans','sans-serif'] },
-        colors: { primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
-        borderRadius: { 'custom':'12px' }
-      }}
-    }
-  </script>
-  <style>
-    body { font-family:'Open Sans',sans-serif; background-color:#e5e5e5; }
-    .custom-shadow { box-shadow: 0 4px 12px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05); }
-    .no-scrollbar::-webkit-scrollbar { display:none; }
-    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
-    @keyframes shimmer { 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
-    .shimmer { background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%); background-size:200% 100%; animation:shimmer 1.5s infinite linear; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sanggara River — Arung Jeram Cipunagara</title>
+<meta name="description" content="Reservasi arung jeram Sungai Cipunagara, Subang Selatan. Paket wisata lengkap dengan pemandu profesional.">
+<meta name="theme-color" content="#0f1912">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#0f1912;--bg-card:#172117;--bg-card-hover:#1e2c1e;
+  --text:#e8ede6;--text-muted:#9aaa94;
+  --accent:#4aba6a;--accent-hover:#5dd47d;--accent-soft:rgba(74,186,106,.12);
+  --border:rgba(255,255,255,.08);--radius:12px;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;font-family:var(--font-body)}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(15,25,18,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 16px}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{font-family:var(--font-display);font-size:1.25rem;font-weight:800;color:var(--text)}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:24px;list-style:none;padding:0}
+.nav-links a{color:var(--text-muted);font-size:.875rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-user{display:flex;align-items:center;gap:12px}
+.nav-email{font-size:.75rem;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-sm{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:8px 20px;font-size:.875rem;font-weight:600;transition:background .2s}
+.btn-sm:hover{background:var(--accent-hover)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:8px 16px;font-size:.8rem;font-weight:500;transition:all .2s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:600px){.nav-links{display:none}.nav-email{display:none}}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:520px;padding:100px 16px 60px;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 40%;filter:brightness(.45);transition:background-image .5s}
+.hero-content{position:relative;max-width:1100px;margin:0 auto;width:100%}
+.hero-badge{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:20px;margin-bottom:16px}
+.hero h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.15;max-width:600px;margin-bottom:12px}
+.hero p{color:var(--text-muted);font-size:1.1rem;max-width:500px;margin-bottom:28px}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
+.hero-stat-val{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.hero-stat-label{font-size:.8rem;color:var(--text-muted)}
+
+/* ── SECTIONS ── */
+.section{padding:80px 16px;max-width:1100px;margin:0 auto}
+.section-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:8px}
+.section-title{font-family:var(--font-display);font-size:clamp(1.5rem,3.5vw,2.25rem);font-weight:800;margin-bottom:40px;text-wrap:balance}
+
+/* ── PAKET ── */
+.paket-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.paket-images{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-radius:var(--radius);overflow:hidden}
+.paket-images img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.paket-images img:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.paket-info{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:32px}
+.paket-level{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:16px}
+.paket-nama{font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-bottom:8px}
+.paket-desc{color:var(--text-muted);font-size:.95rem;margin-bottom:24px}
+.paket-details{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.paket-detail{background:rgba(255,255,255,.03);border-radius:8px;padding:14px}
+.paket-detail-label{font-size:.75rem;color:var(--text-muted);margin-bottom:2px}
+.paket-detail-val{font-size:1rem;font-weight:700}
+.paket-fasilitas{margin-bottom:28px}
+.paket-fasilitas h4{font-size:.875rem;font-weight:700;margin-bottom:10px}
+.paket-fasilitas li{font-size:.875rem;color:var(--text-muted);padding:4px 0 4px 20px;position:relative;list-style:none}
+.paket-fasilitas li::before{content:'';position:absolute;left:0;top:11px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.paket-price{display:flex;align-items:baseline;gap:8px;margin-bottom:20px}
+.paket-price-val{font-size:2rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.paket-price-unit{font-size:.875rem;color:var(--text-muted)}
+@media(max-width:700px){.paket-grid{grid-template-columns:1fr}}
+
+/* ── GALERI ── */
+.galeri-scroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.galeri-scroll::-webkit-scrollbar{height:6px}
+.galeri-scroll::-webkit-scrollbar-track{background:transparent}
+.galeri-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.galeri-item{flex:0 0 auto;width:320px;scroll-snap-align:start;border-radius:var(--radius);overflow:hidden}
+.galeri-item img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .3s}
+.galeri-item:hover img{transform:scale(1.03)}
+@media(max-width:500px){.galeri-item{width:280px}}
+
+/* ── RESERVASI ── */
+.reservasi-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.reservasi-side h3{font-family:var(--font-display);font-size:1.5rem;font-weight:800;margin-bottom:12px}
+.reservasi-side p{color:var(--text-muted);font-size:.95rem;margin-bottom:24px}
+.reservasi-checklist{list-style:none;padding:0}
+.reservasi-checklist li{padding:10px 0;font-size:.9rem;color:var(--text-muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.reservasi-checklist li::before{content:'\2713';color:var(--accent);font-weight:700;font-size:1rem}
+.form-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:32px}
+.form-card h3{font-size:1.1rem;font-weight:700;margin-bottom:24px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:.95rem;font-family:var(--font-body);outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field select{appearance:none;cursor:pointer}
+.field textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-total{background:var(--accent-soft);border-radius:8px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.form-total-label{font-size:.875rem;color:var(--text-muted)}
+.form-total-val{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.form-msg{text-align:center;padding:12px;border-radius:8px;font-size:.875rem;margin-bottom:16px;display:none}
+.form-msg.success{display:block;background:rgba(74,186,106,.15);color:var(--accent)}
+.form-msg.error{display:block;background:rgba(220,60,60,.15);color:#e06060}
+.btn-primary{display:block;width:100%;text-align:center;background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;transition:background .2s}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:700px){.reservasi-wrap{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}}
+
+/* ── FOOTER ── */
+.footer{border-top:1px solid var(--border);padding:40px 16px;text-align:center;color:var(--text-muted);font-size:.8rem}
+.footer a{color:var(--accent)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:40px;max-width:440px;width:100%;text-align:center}
+.modal-icon{width:64px;height:64px;border-radius:50%;background:var(--accent-soft);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.modal-box h3{font-family:var(--font-display);font-size:1.5rem;font-weight:800;margin-bottom:8px}
+.modal-box p{color:var(--text-muted);font-size:.9rem;margin-bottom:8px}
+.modal-nomor{font-size:1.25rem;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:10px 20px;border-radius:8px;margin:16px 0 24px;display:inline-block;font-variant-numeric:tabular-nums}
+.btn-wa{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;border:none;border-radius:10px;padding:14px 28px;font-size:1rem;font-weight:700;transition:background .2s;margin-bottom:12px}
+.btn-wa:hover{background:#1fb855}
+.modal-close{display:block;margin:0 auto;background:none;border:none;color:var(--text-muted);font-size:.875rem;cursor:pointer;padding:8px}
+.modal-close:hover{color:var(--text)}
+
+/* ── LOGIN MODAL ── */
+.login-box{max-width:400px}
+.login-box .field{text-align:left}
+.login-info{background:var(--accent-soft);border-radius:8px;padding:14px;margin:16px 0;font-size:.85rem;color:var(--accent);line-height:1.5}
+.login-divider{color:var(--text-muted);font-size:.8rem;margin:20px 0}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--border);color:var(--text);padding:14px 24px;border-radius:10px;font-size:.9rem;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.toast.toast-error{border-color:rgba(220,60,60,.4);color:#e06060}
+.toast.toast-success{border-color:rgba(74,186,106,.4);color:var(--accent)}
+
+/* ── LOADING SPINNER ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── PESANAN SAYA ── */
+.pesanan-list{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.pesanan-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.pesanan-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pesanan-nomor{font-weight:700;color:var(--accent);font-size:.95rem}
+.pesanan-status{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:12px;text-transform:uppercase}
+.status-pending{background:rgba(255,180,0,.15);color:#ffb400}
+.status-confirmed{background:rgba(74,186,106,.15);color:var(--accent)}
+.status-paid{background:rgba(74,186,106,.25);color:#5dd47d}
+.status-selesai{background:rgba(100,100,255,.15);color:#8888ff}
+.status-batal{background:rgba(220,60,60,.15);color:#e06060}
+.pesanan-detail-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.875rem;color:var(--text-muted)}
+.pesanan-detail-row strong{color:var(--text)}
+</style>
 </head>
-<body class="flex justify-center items-center min-h-screen">
-  <div class="w-full max-w-[420px] bg-white min-h-screen shadow-2xl relative flex flex-col overflow-y-auto no-scrollbar border-x border-gray-100">
+<body>
 
-    <header class="sticky top-0 z-50 h-[60px] bg-white/95 backdrop-blur-md px-4 flex justify-between items-center border-b border-gray-100 custom-shadow">
-      <div class="flex flex-col justify-center">
-        <span class="font-montserrat font-bold text-lg text-primary tracking-wider flex items-center gap-1.5">
-          <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 0 0-4 4v3a4 4 0 0 0 4-4c2 0 4 1.33 6 4 2-2.67 4-4 6-4a4 4 0 0 1 4 4v3a4 4 0 0 1-4-4c-2 0-4 1.33-6 4z"/></svg>
-          SANGGARA
-          <img src="https://vdrgctomhzdqkginwtsx.supabase.co/storage/v1/object/public/sanggara-photos/Gemini_Generated_Image_ublxx3ublxx3ublx.jpg" alt="Logo Sanggara" class="h-8 w-auto object-contain rounded">
-        </span>
-        <span class="text-[9px] text-secondary font-semibold tracking-widest uppercase -mt-1 font-montserrat">by Tepas Seuweu</span>
-      </div>
-      <button class="p-2 text-netralTeks hover:bg-gray-100 rounded-full">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7"/></svg>
-      </button>
-    </header>
-
-    <section id="heroSection" data-slot="hero" class="relative h-[70vh] flex flex-col justify-end p-6 overflow-hidden shimmer">
-      <div id="heroBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-700 opacity-0"></div>
-      <div class="absolute inset-0 bg-gradient-to-t from-[#0A2540] via-black/40 to-[#0A2540]/20 opacity-90"></div>
-      <div class="relative z-10 space-y-3">
-        <div class="inline-flex items-center gap-1.5 bg-secondary text-white text-[10px] font-bold tracking-widest uppercase py-1 px-2.5 rounded-full">JAWA BARAT, INDONESIA</div>
-        <h1 class="font-montserrat font-bold text-3xl leading-tight text-white">Taklukkan Sungai, Rasakan Pegunungan</h1>
-        <p class="text-sm text-gray-200">Paket wisata arung jeram terpercaya bersama tim profesional bersertifikat.</p>
-        <div class="pt-4">
-          <a href="#paket-favorit" class="inline-flex justify-center items-center w-full bg-accent hover:bg-[#E65100] py-3.5 px-6 text-white font-bold rounded-custom uppercase tracking-wide custom-shadow">LIHAT PAKET SEKARANG</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-6 bg-white">
-      <div class="px-4 mb-4">
-        <h2 class="font-montserrat font-bold text-lg text-netralTeks">Kenapa Sanggara?</h2>
-        <div class="w-12 h-1 bg-secondary rounded mt-1.5"></div>
-      </div>
-      <div class="flex gap-4 overflow-x-auto no-scrollbar px-4 pb-2">
-        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
-          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Pemandu Bersertifikat</h3>
-          <p class="text-[11px] text-gray-600">Arung jeram aman didampingi pemandu berlisensi resmi FAJI.</p>
-        </div>
-        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
-          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Alat Standar Internasional</h3>
-          <p class="text-[11px] text-gray-600">Perahu, helm, pelampung, & dayung dipastikan prima.</p>
-        </div>
-        <div class="shrink-0 w-[240px] p-4 bg-netralBg rounded-custom custom-shadow border border-gray-100">
-          <h3 class="font-montserrat font-bold text-sm text-netralTeks mb-1">Lokasi Eksotis</h3>
-          <p class="text-[11px] text-gray-600">Jeram sungai alami diapit pemandangan spektakuler pegunungan.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="paket-favorit" class="py-6 bg-netralBg border-t border-b border-gray-150">
-      <div class="px-4 mb-5 flex justify-between items-end">
-        <div>
-          <h2 class="font-montserrat font-bold text-lg text-netralTeks">Paket Terpopuler</h2>
-          <p class="text-xs text-gray-500">Dipilih paling sering oleh para petualang</p>
-        </div>
-        <a href="daftar-paket.html" class="text-xs text-primary font-bold hover:underline">Lihat Semua</a>
-      </div>
-      <div id="paketFavoritList" class="px-4 space-y-5">
-        <div class="bg-white rounded-custom overflow-hidden border border-gray-100">
-          <div class="h-44 shimmer"></div>
-          <div class="p-4 space-y-2">
-            <div class="h-5 w-3/4 shimmer rounded"></div>
-            <div class="h-3 w-1/2 shimmer rounded"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-6 bg-white">
-      <div class="px-4 mb-4">
-        <h2 class="font-montserrat font-bold text-lg text-netralTeks">Kisah Petualang</h2>
-        <div class="w-12 h-1 bg-secondary rounded mt-1.5"></div>
-      </div>
-      <div class="flex gap-4 overflow-x-auto no-scrollbar px-4 pb-2">
-        <div class="shrink-0 w-[290px] p-5 bg-netralBg rounded-custom custom-shadow border border-gray-100">
-          <p class="text-xs text-gray-600 italic mb-4">"Sangat puas! Pemandunya bersahabat, sabar, dan super asyik menceritakan sejarah sungai."</p>
-          <div class="flex items-center gap-3">
-            <img data-slot="testimoni_1" class="w-10 h-10 rounded-full object-cover shadow-md shimmer" src="" alt="Testimoni 1">
-            <div>
-              <h4 class="font-montserrat font-bold text-xs text-netralTeks">Andini Kusuma</h4>
-              <div class="flex text-amber-500 mt-0.5">★★★★★</div>
-            </div>
-          </div>
-        </div>
-        <div class="shrink-0 w-[290px] p-5 bg-netralBg rounded-custom custom-shadow border border-gray-100">
-          <p class="text-xs text-gray-600 italic mb-4">"Gokil banget! Menantang dan memacu adrenalin. Peralatan lengkap, guide responsif. Recommended!"</p>
-          <div class="flex items-center gap-3">
-            <img data-slot="testimoni_2" class="w-10 h-10 rounded-full object-cover shadow-md shimmer" src="" alt="Testimoni 2">
-            <div>
-              <h4 class="font-montserrat font-bold text-xs text-netralTeks">Budi Setyawan</h4>
-              <div class="flex text-amber-500 mt-0.5">★★★★★</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="bg-[#0A2540] text-gray-300 px-6 py-8 flex flex-col items-center space-y-5 mt-auto">
-      <div class="flex flex-col items-center text-center">
-        <span class="text-[10px] text-secondary font-bold tracking-widest uppercase mb-1">Dikembangkan oleh</span>
-        <h3 class="text-sm font-montserrat font-bold text-white tracking-widest">TEPAS SEUWEU STUDIO</h3>
-      </div>
-      <div class="w-full h-[1px] bg-blue-950"></div>
-      <div class="text-center">
-        <h4 class="font-montserrat font-bold text-[11px] text-white tracking-wider flex items-center justify-center gap-1.5">SANGGARA <img src="https://vdrgctomhzdqkginwtsx.supabase.co/storage/v1/object/public/sanggara-photos/Gemini_Generated_Image_ublxx3ublxx3ublx.jpg" alt="Logo Sanggara" class="h-6 w-auto object-contain rounded"></h4>
-        <p class="text-[10px] text-gray-400">© 2026 Tepas Seuweu — Petualangan Sungai Nusantara</p>
-      </div>
-    </footer>
-
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Sanggara<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#paket">Paket</a></li>
+      <li><a href="#galeri">Galeri</a></li>
+      <li><a href="#reservasi">Reservasi</a></li>
+    </ul>
+    <div class="nav-user" id="nav-user">
+      <button class="btn-sm" id="btn-login-nav" onclick="showLogin()">Masuk</button>
+    </div>
   </div>
+</nav>
 
-  <script>
-    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
-    
-    let sb = null;
-    try {
-      if (SUPABASE_URL && SUPABASE_KEY) {
-        sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (err) { console.error("Gagal init Supabase:", err); }
+<!-- ══ HERO ══ -->
+<section class="hero" id="hero-section">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Sungai Cipunagara · Subang Selatan</div>
+    <h1>Petualangan Arung Jeram yang Tak Terlupakan</h1>
+    <p>Rasakan sensasi mengarungi jeram Sungai Cipunagara bersama tim pemandu profesional Sanggara.</p>
+    <div class="hero-stats" id="hero-stats"></div>
+  </div>
+</section>
 
-    function formatRupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
-    
-    function badgeLevel(level) {
-      const colors = { 'Pemula':'bg-secondary', 'Menengah':'bg-primary', 'Ekstrem':'bg-red-800' };
-      return `<span class="absolute top-3 left-3 ${colors[level]||'bg-gray-500'} text-white text-[10px] font-bold px-2 py-1 rounded">${level.toUpperCase()}</span>`;
-    }
+<!-- ══ PAKET ══ -->
+<section class="section" id="paket">
+  <div class="section-label">Paket Wisata</div>
+  <div class="section-title">Pilih Petualanganmu</div>
+  <div id="paket-container"></div>
+</section>
 
-    async function muatFoto() {
-      if (!sb) return;
-      try {
-        const { data, error } = await sb.from('photo_slots').select('slot_key, image_url');
-        if (error || !data) return;
-        data.forEach(slot => {
-          if (!slot.image_url) return;
-          const elements = document.querySelectorAll(`[data-slot="${slot.slot_key}"]`);
-          elements.forEach(el => {
-            if (el.tagName === 'IMG') {
-              el.src = slot.image_url;
-              el.classList.remove('shimmer');
-            } else if (el.id === 'heroSection') {
-              const bg = document.getElementById('heroBg');
-              if (bg) {
-                bg.style.backgroundImage = `url('${slot.image_url}')`;
-                bg.style.opacity = '1';
-                el.classList.remove('shimmer');
-              }
-            }
-          });
-        });
-      } catch (err) { console.error("Gagal muat foto:", err); }
-    }
+<!-- ══ GALERI ══ -->
+<section class="section" id="galeri">
+  <div class="section-label">Galeri</div>
+  <div class="section-title">Momen di Sungai</div>
+  <div class="galeri-scroll" id="galeri-container"></div>
+</section>
 
-    async function muatPaket() {
-      const container = document.getElementById('paketFavoritList');
-      if (!sb) {
-        container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
-        return;
-      }
-      try {
-        const { data, error } = await sb.from('paket_wisata')
-          .select('*').eq('is_active', true).order('urutan').limit(3);
-        if (error || !data || data.length === 0) {
-          container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
-          return;
-        }
-        container.innerHTML = data.map(p => `
-          <div class="bg-white rounded-custom overflow-hidden custom-shadow border border-gray-100">
-            <div class="relative h-44 bg-cover bg-center ${!p.image_url ? 'shimmer' : ''}" style="${p.image_url ? `background-image:url('${p.image_url}')` : ''}">
-              ${badgeLevel(p.level)}
+<!-- ══ RESERVASI ══ -->
+<section class="section" id="reservasi">
+  <div class="section-label">Reservasi</div>
+  <div class="section-title">Pesan Tempatmu</div>
+  <div class="reservasi-wrap">
+    <div class="reservasi-side">
+      <h3>Proses Pemesanan Mudah</h3>
+      <p>Masuk pakai email, isi form, konfirmasi via WhatsApp — selesai!</p>
+      <ul class="reservasi-checklist">
+        <li>Masuk cukup pakai email (tanpa password)</li>
+        <li>Isi form reservasi lengkap</li>
+        <li>Dapatkan nomor pesanan otomatis</li>
+        <li>Konfirmasi pembayaran via WhatsApp</li>
+        <li>Perlengkapan keamanan sudah termasuk</li>
+        <li>Instruktur &amp; pemandu profesional</li>
+      </ul>
+
+      <!-- Pesanan Saya (muncul kalau login) -->
+      <div id="pesanan-saya" style="display:none;margin-top:40px">
+        <h3>Pesanan Saya</h3>
+        <div id="pesanan-list" class="pesanan-list">
+          <p style="color:var(--text-muted);font-size:.9rem">Memuat pesanan...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card" id="form-area">
+      <!-- Kalau belum login → tampilkan ajakan login -->
+      <div id="login-prompt">
+        <h3>Masuk untuk Memesan</h3>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:20px">Masukkan email untuk mendapatkan link masuk. Tanpa password, tanpa download aplikasi.</p>
+        <div class="field">
+          <label for="login-email">Alamat Email</label>
+          <input type="email" id="login-email" placeholder="email@contoh.com" required>
+        </div>
+        <button class="btn-primary" id="btn-send-magic" onclick="sendMagicLink()">Kirim Link Masuk</button>
+        <div class="login-info" id="magic-info" style="display:none">
+          ✉️ Link masuk sudah dikirim ke email kamu. Cek inbox (atau spam), lalu klik link-nya untuk masuk.
+        </div>
+      </div>
+
+      <!-- Kalau sudah login → tampilkan form -->
+      <div id="booking-form" style="display:none">
+        <h3>Form Reservasi</h3>
+        <div id="form-msg" class="form-msg"></div>
+        <form id="reservasi-form" autocomplete="on">
+          <input type="hidden" id="f-paket-id">
+          <input type="hidden" id="f-paket-slug">
+          <input type="hidden" id="f-paket-nama">
+          <input type="hidden" id="f-harga-satuan">
+
+          <div class="field">
+            <label for="f-nama">Nama Lengkap</label>
+            <input type="text" id="f-nama" required placeholder="Masukkan nama lengkap">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-wa">Nomor WhatsApp</label>
+              <input type="tel" id="f-wa" required placeholder="08xxxxxxxxxx">
             </div>
-            <div class="p-4 space-y-3">
-              <h3 class="font-montserrat font-bold text-base text-netralTeks">${p.nama}</h3>
-              <div class="flex flex-wrap gap-2 text-gray-500 text-[11px]">
-                <span>${p.durasi}</span><span>•</span>
-                <span>Min. ${p.kapasitas_min} Orang</span><span>•</span>
-                <span>${p.lokasi}</span>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-                <div class="flex flex-col">
-                  <span class="text-[10px] text-gray-500 uppercase">Mulai dari</span>
-                  <span class="font-montserrat font-bold text-accent text-lg">${formatRupiah(p.harga_per_orang)}<span class="text-[10px] text-gray-500 font-normal">/pax</span></span>
-                </div>
-                <a href="data-peserta.html?slug=${p.slug}" class="bg-primary text-white font-bold text-xs uppercase px-4 py-2.5 rounded-custom custom-shadow">PESAN</a>
-              </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input type="email" id="f-email" readonly>
             </div>
           </div>
-        `).join('');
-      } catch (err) {
-        console.error("Gagal muat paket:", err);
-        container.innerHTML = '<p class="text-center text-gray-500 py-6">Paket akan segera tampil</p>';
-      }
+          <div class="field-row">
+            <div class="field">
+              <label for="f-tanggal">Tanggal Wisata</label>
+              <input type="date" id="f-tanggal" required>
+            </div>
+            <div class="field">
+              <label for="f-peserta">Jumlah Peserta</label>
+              <select id="f-peserta" required></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-catatan">Catatan (opsional)</label>
+            <textarea id="f-catatan" placeholder="Contoh: ada anak usia 10 tahun, butuh pickup dari hotel, dll."></textarea>
+          </div>
+          <div class="form-total">
+            <span class="form-total-label">Total Harga</span>
+            <span class="form-total-val" id="total-harga">Rp 0</span>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-submit">Kirim Reservasi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  &copy; 2026 Sanggara River &mdash; Sungai Cipunagara, Subang Selatan<br>
+  <a href="https://wa.me/6282315906211" target="_blank">Hubungi via WhatsApp</a>
+</footer>
+
+<!-- ══ MODAL SUKSES ══ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🏞️</div>
+    <h3>Reservasi Terkirim!</h3>
+    <p>Nomor pesananmu:</p>
+    <div class="modal-nomor" id="modal-nomor">SGR-000000</div>
+    <p>Lanjutkan konfirmasi pembayaran via WhatsApp:</p>
+    <button class="btn-wa" id="btn-wa" onclick="">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.121.553 4.115 1.52 5.849L.054 23.616a.5.5 0 00.611.611l5.767-1.466A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.94 0-3.769-.558-5.312-1.523l-.38-.228-3.429.871.871-3.429-.228-.38A9.964 9.964 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Konfirmasi via WhatsApp
+    </button>
+    <button class="modal-close" onclick="document.getElementById('success-modal').classList.remove('active')">Tutup</button>
+  </div>
+</div>
+
+<!-- ══ MODAL LOGIN ══ -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal-box login-box">
+    <div class="modal-icon">✉️</div>
+    <h3>Masuk ke Sanggara</h3>
+    <p>Masukkan email kamu. Kami kirim link masuk — tanpa password!</p>
+    <div class="field" style="margin-top:20px">
+      <label for="modal-login-email">Alamat Email</label>
+      <input type="email" id="modal-login-email" placeholder="email@contoh.com">
+    </div>
+    <button class="btn-primary" id="btn-modal-magic" onclick="sendMagicLinkModal()">Kirim Link Masuk</button>
+    <div class="login-info" id="modal-magic-info" style="display:none">
+      ✉️ Cek inbox email kamu, lalu klik link-nya untuk masuk.
+    </div>
+    <button class="modal-close" onclick="document.getElementById('login-modal').classList.remove('active')">Batal</button>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   KONFIGURASI
+   ═══════════════════════════════════════ */
+var SUPABASE_URL = 'https://vdrgctomhzdqkginwtsx.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I';
+var WA_NUMBER = '6282315906211';
+var SITE_URL = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
+
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var currentUser = null;
+var paketData = null;
+
+/* ═══════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════ */
+function formatRupiah(n) {
+  return 'Rp ' + Number(n).toLocaleString('id-ID');
+}
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' toast-' + type : '');
+  setTimeout(function() { t.className = 'toast'; }, 4000);
+}
+
+function setLoading(btn, loading, text) {
+  if (loading) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>' + (text || 'Memproses...');
+  } else {
+    btn.disabled = false;
+    btn.textContent = text || btn.dataset.label || 'Kirim';
+  }
+}
+
+/* ═══════════════════════════════════════
+   AUTH — MAGIC LINK
+   ═══════════════════════════════════════ */
+function showLogin() {
+  document.getElementById('login-modal').classList.add('active');
+  document.getElementById('modal-login-email').focus();
+}
+
+async function sendMagicLink() {
+  var email = document.getElementById('login-email').value.trim();
+  if (!email) return showToast('Masukkan email dulu', 'error');
+
+  var btn = document.getElementById('btn-send-magic');
+  setLoading(btn, true, 'Mengirim...');
+
+  var result = await sb.auth.signInWithOtp({
+    email: email,
+    options: { emailRedirectTo: SITE_URL + 'index.html' }
+  });
+
+  setLoading(btn, false, 'Kirim Link Masuk');
+
+  if (result.error) {
+    showToast('Gagal kirim: ' + result.error.message, 'error');
+  } else {
+    document.getElementById('magic-info').style.display = 'block';
+    showToast('Link masuk dikirim ke ' + email, 'success');
+  }
+}
+
+async function sendMagicLinkModal() {
+  var email = document.getElementById('modal-login-email').value.trim();
+  if (!email) return showToast('Masukkan email dulu', 'error');
+
+  var btn = document.getElementById('btn-modal-magic');
+  setLoading(btn, true, 'Mengirim...');
+
+  var result = await sb.auth.signInWithOtp({
+    email: email,
+    options: { emailRedirectTo: SITE_URL + 'index.html' }
+  });
+
+  setLoading(btn, false, 'Kirim Link Masuk');
+
+  if (result.error) {
+    showToast('Gagal kirim: ' + result.error.message, 'error');
+  } else {
+    document.getElementById('modal-magic-info').style.display = 'block';
+    showToast('Link masuk dikirim ke ' + email, 'success');
+  }
+}
+
+async function handleLogout() {
+  await sb.auth.signOut();
+  currentUser = null;
+  updateNavUser();
+  document.getElementById('login-prompt').style.display = '';
+  document.getElementById('booking-form').style.display = 'none';
+  document.getElementById('pesanan-saya').style.display = 'none';
+  showToast('Berhasil keluar', 'success');
+}
+
+function updateNavUser() {
+  var nav = document.getElementById('nav-user');
+  if (currentUser) {
+    nav.innerHTML =
+      '<span class="nav-email">' + currentUser.email + '</span>' +
+      '<button class="btn-ghost" onclick="handleLogout()">Keluar</button>';
+  } else {
+    nav.innerHTML = '<button class="btn-sm" onclick="showLogin()">Masuk</button>';
+  }
+}
+
+function onLoggedIn(user) {
+  currentUser = user;
+  updateNavUser();
+
+  // Tampilkan form booking, sembunyikan login prompt
+  document.getElementById('login-prompt').style.display = 'none';
+  document.getElementById('booking-form').style.display = '';
+  document.getElementById('login-modal').classList.remove('active');
+
+  // Auto-fill email
+  document.getElementById('f-email').value = user.email;
+
+  // Muat pesanan user
+  loadPesanan();
+}
+
+async function loadPesanan() {
+  if (!currentUser) return;
+  document.getElementById('pesanan-saya').style.display = '';
+
+  var result = await sb.from('pesanan')
+    .select('*')
+    .eq('email', currentUser.email)
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  var container = document.getElementById('pesanan-list');
+
+  if (result.error || !result.data || result.data.length === 0) {
+    container.innerHTML = '<p style="color:var(--text-muted);font-size:.9rem">Belum ada pesanan.</p>';
+    return;
+  }
+
+  container.innerHTML = result.data.map(function(p) {
+    var statusClass = 'status-' + p.status;
+    var statusLabel = { pending:'Menunggu', confirmed:'Dikonfirmasi', paid:'Dibayar', selesai:'Selesai', batal:'Dibatalkan' }[p.status] || p.status;
+    return '<div class="pesanan-card">' +
+      '<div class="pesanan-header">' +
+        '<span class="pesanan-nomor">' + (p.nomor_pesanan || '-') + '</span>' +
+        '<span class="pesanan-status ' + statusClass + '">' + statusLabel + '</span>' +
+      '</div>' +
+      '<div class="pesanan-detail-row"><span>Paket</span><strong>' + p.paket_nama + '</strong></div>' +
+      '<div class="pesanan-detail-row"><span>Tanggal</span><strong>' + new Date(p.tanggal_wisata).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) + '</strong></div>' +
+      '<div class="pesanan-detail-row"><span>Peserta</span><strong>' + p.jumlah_peserta + ' orang</strong></div>' +
+      '<div class="pesanan-detail-row"><span>Total</span><strong>' + formatRupiah(p.total_harga) + '</strong></div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   RENDER LANDING PAGE
+   ═══════════════════════════════════════ */
+async function init() {
+  // 1. Cek session (mungkin redirect dari magic link)
+  var sessionResult = await sb.auth.getSession();
+  if (sessionResult.data.session) {
+    onLoggedIn(sessionResult.data.session.user);
+  }
+
+  // Listen auth changes (magic link callback)
+  sb.auth.onAuthStateChange(function(event, session) {
+    if (event === 'SIGNED_IN' && session) {
+      onLoggedIn(session.user);
+      showToast('Selamat datang! Kamu sudah masuk.', 'success');
+    }
+  });
+
+  // 2. Load data dari Supabase
+  try {
+    var results = await Promise.all([
+      sb.from('photo_slots').select('*').order('id', { ascending: true }),
+      sb.from('paket_wisata').select('*').eq('is_active', true).order('urutan', { ascending: true })
+    ]);
+
+    var photos = results[0].data || [];
+    var pakets = results[1].data || [];
+
+    // Hero background
+    var hero = photos.find(function(p) { return p.slot_key === 'hero_home'; });
+    if (hero && hero.image_url) {
+      document.getElementById('hero-bg').style.backgroundImage = 'url(' + hero.image_url + ')';
     }
 
-    muatFoto();
-    muatPaket();
-  </script>
+    // Paket
+    if (pakets.length > 0) {
+      paketData = pakets[0];
+      renderPaket(paketData, photos);
+      setupForm(paketData);
+    }
+
+    // Galeri
+    var galeriPhotos = photos.filter(function(p) { return p.slot_key.indexOf('galeri_') === 0 && p.image_url; });
+    var paketPhotos = photos.filter(function(p) { return p.slot_key.indexOf('paket_rafting_') === 0 && p.image_url; });
+    renderGaleri(galeriPhotos.concat(paketPhotos));
+
+    // Hero stats
+    if (paketData) {
+      document.getElementById('hero-stats').innerHTML =
+        '<div><div class="hero-stat-val">' + paketData.durasi + '</div><div class="hero-stat-label">Durasi</div></div>' +
+        '<div><div class="hero-stat-val">' + paketData.kapasitas_min + '–' + paketData.kapasitas_max + '</div><div class="hero-stat-label">Peserta</div></div>' +
+        '<div><div class="hero-stat-val">' + formatRupiah(paketData.harga_per_orang) + '</div><div class="hero-stat-label">per orang</div></div>';
+    }
+
+  } catch (err) {
+    console.error('Init error:', err);
+    showToast('Gagal memuat data. Coba refresh.', 'error');
+  }
+}
+
+function renderPaket(pk, photos) {
+  var imgs = [pk.image_url];
+  var raft1 = photos.find(function(p) { return p.slot_key === 'paket_rafting_1'; });
+  if (raft1 && raft1.image_url) imgs.push(raft1.image_url);
+
+  var fasilitas = (pk.deskripsi_lengkap || '').split('\n').filter(function(l) {
+    return l.trim() && l.indexOf('Fasilitas') === -1;
+  });
+
+  document.getElementById('paket-container').innerHTML =
+    '<div class="paket-grid">' +
+      '<div class="paket-images">' +
+        imgs.map(function(u) { return '<img src="' + u + '" alt="Sanggara Rafting" loading="lazy">'; }).join('') +
+      '</div>' +
+      '<div class="paket-info">' +
+        '<div class="paket-level">' + pk.level + '</div>' +
+        '<div class="paket-nama">' + pk.nama + '</div>' +
+        '<div class="paket-desc">' + pk.deskripsi_singkat + '</div>' +
+        '<div class="paket-details">' +
+          '<div class="paket-detail"><div class="paket-detail-label">Durasi</div><div class="paket-detail-val">' + pk.durasi + '</div></div>' +
+          '<div class="paket-detail"><div class="paket-detail-label">Peserta</div><div class="paket-detail-val">' + pk.kapasitas_min + '–' + pk.kapasitas_max + ' orang</div></div>' +
+          '<div class="paket-detail"><div class="paket-detail-label">Level</div><div class="paket-detail-val">' + pk.level + '</div></div>' +
+          '<div class="paket-detail"><div class="paket-detail-label">Lokasi</div><div class="paket-detail-val">' + (pk.lokasi || 'Subang Selatan') + '</div></div>' +
+        '</div>' +
+        '<div class="paket-fasilitas"><h4>Termasuk dalam Paket</h4><ul>' +
+          fasilitas.map(function(f) { return '<li>' + f.trim() + '</li>'; }).join('') +
+        '</ul></div>' +
+        '<div class="paket-price"><span class="paket-price-val">' + formatRupiah(pk.harga_per_orang) + '</span><span class="paket-price-unit">/ orang</span></div>' +
+        '<button class="btn-primary" onclick="scrollToReservasi()">Pesan Paket Ini</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function scrollToReservasi() {
+  document.getElementById('reservasi').scrollIntoView({ behavior: 'smooth' });
+  if (!currentUser) {
+    setTimeout(function() { document.getElementById('login-email').focus(); }, 500);
+  }
+}
+
+function renderGaleri(photos) {
+  var c = document.getElementById('galeri-container');
+  if (photos.length === 0) { c.closest('.section').style.display = 'none'; return; }
+  c.innerHTML = photos.map(function(p) {
+    return '<div class="galeri-item"><img src="' + p.image_url + '" alt="' + (p.label || 'Galeri') + '" loading="lazy"></div>';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   FORM BOOKING
+   ═══════════════════════════════════════ */
+function setupForm(pk) {
+  document.getElementById('f-paket-id').value = pk.id;
+  document.getElementById('f-paket-slug').value = pk.slug;
+  document.getElementById('f-paket-nama').value = pk.nama;
+  document.getElementById('f-harga-satuan').value = pk.harga_per_orang;
+
+  var tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('f-tanggal').min = tomorrow.toISOString().split('T')[0];
+
+  var sel = document.getElementById('f-peserta');
+  sel.innerHTML = '<option value="">Pilih jumlah</option>';
+  for (var i = pk.kapasitas_min; i <= pk.kapasitas_max; i++) {
+    sel.innerHTML += '<option value="' + i + '">' + i + ' orang</option>';
+  }
+  sel.addEventListener('change', updateTotal);
+  updateTotal();
+}
+
+function updateTotal() {
+  var peserta = parseInt(document.getElementById('f-peserta').value) || 0;
+  var harga = parseInt(document.getElementById('f-harga-satuan').value) || 0;
+  document.getElementById('total-harga').textContent = formatRupiah(peserta * harga);
+}
+
+document.getElementById('reservasi-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!currentUser) return showToast('Silakan masuk dulu', 'error');
+
+  var btn = document.getElementById('btn-submit');
+  var msg = document.getElementById('form-msg');
+  setLoading(btn, true, 'Mengirim...');
+  msg.className = 'form-msg';
+  msg.style.display = 'none';
+
+  var peserta = parseInt(document.getElementById('f-peserta').value);
+  var hargaSatuan = parseInt(document.getElementById('f-harga-satuan').value);
+
+  var payload = {
+    paket_id: parseInt(document.getElementById('f-paket-id').value),
+    paket_slug: document.getElementById('f-paket-slug').value,
+    paket_nama: document.getElementById('f-paket-nama').value,
+    nama_pemesan: document.getElementById('f-nama').value.trim(),
+    nomor_wa: document.getElementById('f-wa').value.trim(),
+    email: currentUser.email,
+    tanggal_wisata: document.getElementById('f-tanggal').value,
+    jumlah_peserta: peserta,
+    catatan: document.getElementById('f-catatan').value.trim() || null,
+    harga_satuan: hargaSatuan,
+    total_harga: peserta * hargaSatuan,
+    status: 'pending'
+  };
+
+  var result = await sb.from('pesanan').insert(payload).select();
+
+  setLoading(btn, false, 'Kirim Reservasi');
+
+  if (result.error) {
+    msg.textContent = 'Gagal mengirim: ' + result.error.message;
+    msg.className = 'form-msg error';
+    return;
+  }
+
+  var pesanan = result.data[0];
+  var nomorPesanan = pesanan.nomor_pesanan || 'SGR-' + Date.now();
+
+  document.getElementById('modal-nomor').textContent = nomorPesanan;
+
+  var waText = encodeURIComponent(
+    'Halo Sanggara! Saya ingin konfirmasi reservasi arung jeram.\n\n' +
+    'Nomor Pesanan: ' + nomorPesanan + '\n' +
+    'Nama: ' + payload.nama_pemesan + '\n' +
+    'Paket: ' + payload.paket_nama + '\n' +
+    'Tanggal: ' + payload.tanggal_wisata + '\n' +
+    'Peserta: ' + peserta + ' orang\n' +
+    'Total: ' + formatRupiah(payload.total_harga) + '\n\n' +
+    'Mohon info pembayarannya. Terima kasih!'
+  );
+  document.getElementById('btn-wa').onclick = function() {
+    window.open('https://wa.me/' + WA_NUMBER + '?text=' + waText, '_blank');
+  };
+
+  document.getElementById('success-modal').classList.add('active');
+  e.target.reset();
+  document.getElementById('f-email').value = currentUser.email;
+  updateTotal();
+  loadPesanan();
+});
+
+/* ═══════════════════════════════════════
+   START
+   ═══════════════════════════════════════ */
+init();
+</script>
 </body>
 </html>
