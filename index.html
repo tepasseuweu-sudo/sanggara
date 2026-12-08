@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Sanggara River — Arung Jeram Cipunagara</title>
 <meta name="description" content="Reservasi arung jeram Sungai Cipunagara, Subang Selatan. Paket wisata lengkap dengan pemandu profesional.">
-<meta name="theme-color" content="#0f1912">
+<meta name="theme-color" content="#0a1014">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,9 +13,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{
-  --bg:#0f1912;--bg-card:#172117;--bg-card-hover:#1e2c1e;
-  --text:#e8ede6;--text-muted:#9aaa94;
-  --accent:#4aba6a;--accent-hover:#5dd47d;--accent-soft:rgba(74,186,106,.12);
+  --bg:#0a1014;--bg-card:#0f1a1e;--bg-card-hover:#142528;
+  --text:#e6f0ee;--text-muted:#8aaba3;
+  --accent:#14b8a6;--accent-hover:#2dd4bf;--accent-soft:rgba(20,184,166,.12);
   --border:rgba(255,255,255,.08);--radius:12px;
   --font-display:'Playfair Display',Georgia,serif;
   --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
@@ -24,13 +24,13 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:var(--font-body);background:linear-gradient(160deg,#0a1014 0%,#0c1a1f 30%,#0e2228 60%,#0a1014 100%);background-attachment:fixed;color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:var(--accent);text-decoration:none}
 button{cursor:pointer;font-family:var(--font-body)}
 
 /* ── NAV ── */
-.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(15,25,18,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 16px}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,16,20,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(20,184,166,.1);padding:0 16px}
 .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
 .nav-logo{font-family:var(--font-display);font-size:1.25rem;font-weight:800;color:var(--text)}
 .nav-logo span{color:var(--accent)}
@@ -113,7 +113,7 @@ button{cursor:pointer;font-family:var(--font-body)}
 .form-total-label{font-size:.875rem;color:var(--text-muted)}
 .form-total-val{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .form-msg{text-align:center;padding:12px;border-radius:8px;font-size:.875rem;margin-bottom:16px;display:none}
-.form-msg.success{display:block;background:rgba(74,186,106,.15);color:var(--accent)}
+.form-msg.success{display:block;background:rgba(20,184,166,.15);color:var(--accent)}
 .form-msg.error{display:block;background:rgba(220,60,60,.15);color:#e06060}
 .btn-primary{display:block;width:100%;text-align:center;background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;transition:background .2s}
 .btn-primary:hover{background:var(--accent-hover)}
@@ -147,7 +147,7 @@ button{cursor:pointer;font-family:var(--font-body)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--border);color:var(--text);padding:14px 24px;border-radius:10px;font-size:.9rem;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%}
 .toast.show{opacity:1}
 .toast.toast-error{border-color:rgba(220,60,60,.4);color:#e06060}
-.toast.toast-success{border-color:rgba(74,186,106,.4);color:var(--accent)}
+.toast.toast-success{border-color:rgba(20,184,166,.4);color:var(--accent)}
 
 /* ── LOADING SPINNER ── */
 .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
@@ -160,8 +160,8 @@ button{cursor:pointer;font-family:var(--font-body)}
 .pesanan-nomor{font-weight:700;color:var(--accent);font-size:.95rem}
 .pesanan-status{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:12px;text-transform:uppercase}
 .status-pending{background:rgba(255,180,0,.15);color:#ffb400}
-.status-confirmed{background:rgba(74,186,106,.15);color:var(--accent)}
-.status-paid{background:rgba(74,186,106,.25);color:#5dd47d}
+.status-confirmed{background:rgba(20,184,166,.15);color:var(--accent)}
+.status-paid{background:rgba(20,184,166,.25);color:#2dd4bf}
 .status-selesai{background:rgba(100,100,255,.15);color:#8888ff}
 .status-batal{background:rgba(220,60,60,.15);color:#e06060}
 .pesanan-detail-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.875rem;color:var(--text-muted)}
