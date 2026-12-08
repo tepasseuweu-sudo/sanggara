@@ -180,7 +180,7 @@ button{cursor:pointer;font-family:var(--font-body)}
       <li><a href="#reservasi">Reservasi</a></li>
     </ul>
     <div class="nav-user" id="nav-user">
-      <button class="btn-sm" id="btn-login-nav" onclick="showLogin()">Masuk</button>
+      <a class="btn-sm" href="booking.html">Booking Sekarang</a>
     </div>
   </div>
 </nav>
@@ -217,85 +217,21 @@ button{cursor:pointer;font-family:var(--font-body)}
   <div class="reservasi-wrap">
     <div class="reservasi-side">
       <h3>Proses Pemesanan Mudah</h3>
-      <p>Masuk pakai email, isi form, konfirmasi via WhatsApp — selesai!</p>
+      <p>Isi form, dapat nomor pesanan, konfirmasi via WhatsApp — selesai!</p>
       <ul class="reservasi-checklist">
-        <li>Masuk cukup pakai email (tanpa password)</li>
-        <li>Isi form reservasi lengkap</li>
+        <li>Tanpa perlu login atau bikin akun</li>
+        <li>Isi form reservasi dalam 3 langkah singkat</li>
         <li>Dapatkan nomor pesanan otomatis</li>
         <li>Konfirmasi pembayaran via WhatsApp</li>
         <li>Perlengkapan keamanan sudah termasuk</li>
         <li>Instruktur &amp; pemandu profesional</li>
       </ul>
-
-      <!-- Pesanan Saya (muncul kalau login) -->
-      <div id="pesanan-saya" style="display:none;margin-top:40px">
-        <h3>Pesanan Saya</h3>
-        <div id="pesanan-list" class="pesanan-list">
-          <p style="color:var(--text-muted);font-size:.9rem">Memuat pesanan...</p>
-        </div>
-      </div>
     </div>
 
     <div class="form-card" id="form-area">
-      <!-- Kalau belum login → tampilkan ajakan login -->
-      <div id="login-prompt">
-        <h3>Masuk untuk Memesan</h3>
-        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:20px">Masukkan email untuk mendapatkan link masuk. Tanpa password, tanpa download aplikasi.</p>
-        <div class="field">
-          <label for="login-email">Alamat Email</label>
-          <input type="email" id="login-email" placeholder="email@contoh.com" required>
-        </div>
-        <button class="btn-primary" id="btn-send-magic" onclick="sendMagicLink()">Kirim Link Masuk</button>
-        <div class="login-info" id="magic-info" style="display:none">
-          ✉️ Link masuk sudah dikirim ke email kamu. Cek inbox (atau spam), lalu klik link-nya untuk masuk.
-        </div>
-      </div>
-
-      <!-- Kalau sudah login → tampilkan form -->
-      <div id="booking-form" style="display:none">
-        <h3>Form Reservasi</h3>
-        <div id="form-msg" class="form-msg"></div>
-        <form id="reservasi-form" autocomplete="on">
-          <input type="hidden" id="f-paket-id">
-          <input type="hidden" id="f-paket-slug">
-          <input type="hidden" id="f-paket-nama">
-          <input type="hidden" id="f-harga-satuan">
-
-          <div class="field">
-            <label for="f-nama">Nama Lengkap</label>
-            <input type="text" id="f-nama" required placeholder="Masukkan nama lengkap">
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="f-wa">Nomor WhatsApp</label>
-              <input type="tel" id="f-wa" required placeholder="08xxxxxxxxxx">
-            </div>
-            <div class="field">
-              <label for="f-email">Email</label>
-              <input type="email" id="f-email" readonly>
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="f-tanggal">Tanggal Wisata</label>
-              <input type="date" id="f-tanggal" required>
-            </div>
-            <div class="field">
-              <label for="f-peserta">Jumlah Peserta</label>
-              <select id="f-peserta" required></select>
-            </div>
-          </div>
-          <div class="field">
-            <label for="f-catatan">Catatan (opsional)</label>
-            <textarea id="f-catatan" placeholder="Contoh: ada anak usia 10 tahun, butuh pickup dari hotel, dll."></textarea>
-          </div>
-          <div class="form-total">
-            <span class="form-total-label">Total Harga</span>
-            <span class="form-total-val" id="total-harga">Rp 0</span>
-          </div>
-          <button type="submit" class="btn-primary" id="btn-submit">Kirim Reservasi</button>
-        </form>
-      </div>
+      <h3>Siap Berpetualang?</h3>
+      <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:20px">Pilih paket, isi data dan jadwal, lalu kirim reservasi. Tim kami akan menghubungimu via WhatsApp untuk konfirmasi jadwal dan pembayaran.</p>
+      <a href="booking.html" class="btn-primary" style="display:block;text-align:center">Mulai Booking Sekarang</a>
     </div>
   </div>
 </section>
@@ -306,39 +242,6 @@ button{cursor:pointer;font-family:var(--font-body)}
   <a href="https://wa.me/6282315906211" target="_blank" id="footer-wa-link">Hubungi via WhatsApp</a>
 </footer>
 
-<!-- ══ MODAL SUKSES ══ -->
-<div class="modal-overlay" id="success-modal">
-  <div class="modal-box">
-    <div class="modal-icon">🏞️</div>
-    <h3>Reservasi Terkirim!</h3>
-    <p>Nomor pesananmu:</p>
-    <div class="modal-nomor" id="modal-nomor">SGR-000000</div>
-    <p>Lanjutkan konfirmasi pembayaran via WhatsApp:</p>
-    <button class="btn-wa" id="btn-wa" onclick="">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.121.553 4.115 1.52 5.849L.054 23.616a.5.5 0 00.611.611l5.767-1.466A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.94 0-3.769-.558-5.312-1.523l-.38-.228-3.429.871.871-3.429-.228-.38A9.964 9.964 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-      Konfirmasi via WhatsApp
-    </button>
-    <button class="modal-close" onclick="document.getElementById('success-modal').classList.remove('active')">Tutup</button>
-  </div>
-</div>
-
-<!-- ══ MODAL LOGIN ══ -->
-<div class="modal-overlay" id="login-modal">
-  <div class="modal-box login-box">
-    <div class="modal-icon">✉️</div>
-    <h3>Masuk ke Sanggara</h3>
-    <p>Masukkan email kamu. Kami kirim link masuk — tanpa password!</p>
-    <div class="field" style="margin-top:20px">
-      <label for="modal-login-email">Alamat Email</label>
-      <input type="email" id="modal-login-email" placeholder="email@contoh.com">
-    </div>
-    <button class="btn-primary" id="btn-modal-magic" onclick="sendMagicLinkModal()">Kirim Link Masuk</button>
-    <div class="login-info" id="modal-magic-info" style="display:none">
-      ✉️ Cek inbox email kamu, lalu klik link-nya untuk masuk.
-    </div>
-    <button class="modal-close" onclick="document.getElementById('login-modal').classList.remove('active')">Batal</button>
-  </div>
-</div>
 
 <!-- ══ TOAST ══ -->
 <div class="toast" id="toast"></div>
@@ -350,10 +253,8 @@ button{cursor:pointer;font-family:var(--font-body)}
 var SUPABASE_URL = 'https://vdrgctomhzdqkginwtsx.supabase.co';
 var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I';
 var WA_NUMBER = '6282315906211';
-var SITE_URL = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
 
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var currentUser = null;
 var paketData = null;
 
 /* ═══════════════════════════════════════
@@ -381,146 +282,10 @@ function setLoading(btn, loading, text) {
 }
 
 /* ═══════════════════════════════════════
-   AUTH — MAGIC LINK
-   ═══════════════════════════════════════ */
-function showLogin() {
-  document.getElementById('login-modal').classList.add('active');
-  document.getElementById('modal-login-email').focus();
-}
-
-async function sendMagicLink() {
-  var email = document.getElementById('login-email').value.trim();
-  if (!email) return showToast('Masukkan email dulu', 'error');
-
-  var btn = document.getElementById('btn-send-magic');
-  setLoading(btn, true, 'Mengirim...');
-
-  var result = await sb.auth.signInWithOtp({
-    email: email,
-    options: { emailRedirectTo: SITE_URL + 'index.html' }
-  });
-
-  setLoading(btn, false, 'Kirim Link Masuk');
-
-  if (result.error) {
-    showToast('Gagal kirim: ' + result.error.message, 'error');
-  } else {
-    document.getElementById('magic-info').style.display = 'block';
-    showToast('Link masuk dikirim ke ' + email, 'success');
-  }
-}
-
-async function sendMagicLinkModal() {
-  var email = document.getElementById('modal-login-email').value.trim();
-  if (!email) return showToast('Masukkan email dulu', 'error');
-
-  var btn = document.getElementById('btn-modal-magic');
-  setLoading(btn, true, 'Mengirim...');
-
-  var result = await sb.auth.signInWithOtp({
-    email: email,
-    options: { emailRedirectTo: SITE_URL + 'index.html' }
-  });
-
-  setLoading(btn, false, 'Kirim Link Masuk');
-
-  if (result.error) {
-    showToast('Gagal kirim: ' + result.error.message, 'error');
-  } else {
-    document.getElementById('modal-magic-info').style.display = 'block';
-    showToast('Link masuk dikirim ke ' + email, 'success');
-  }
-}
-
-async function handleLogout() {
-  await sb.auth.signOut();
-  currentUser = null;
-  updateNavUser();
-  document.getElementById('login-prompt').style.display = '';
-  document.getElementById('booking-form').style.display = 'none';
-  document.getElementById('pesanan-saya').style.display = 'none';
-  showToast('Berhasil keluar', 'success');
-}
-
-function updateNavUser() {
-  var nav = document.getElementById('nav-user');
-  if (currentUser) {
-    nav.innerHTML =
-      '<span class="nav-email">' + currentUser.email + '</span>' +
-      '<button class="btn-ghost" onclick="handleLogout()">Keluar</button>';
-  } else {
-    nav.innerHTML = '<button class="btn-sm" onclick="showLogin()">Masuk</button>';
-  }
-}
-
-function onLoggedIn(user) {
-  currentUser = user;
-  updateNavUser();
-
-  // Tampilkan form booking, sembunyikan login prompt
-  document.getElementById('login-prompt').style.display = 'none';
-  document.getElementById('booking-form').style.display = '';
-  document.getElementById('login-modal').classList.remove('active');
-
-  // Auto-fill email
-  document.getElementById('f-email').value = user.email;
-
-  // Muat pesanan user
-  loadPesanan();
-}
-
-async function loadPesanan() {
-  if (!currentUser) return;
-  document.getElementById('pesanan-saya').style.display = '';
-
-  var result = await sb.from('pesanan')
-    .select('*')
-    .eq('email', currentUser.email)
-    .order('created_at', { ascending: false })
-    .limit(10);
-
-  var container = document.getElementById('pesanan-list');
-
-  if (result.error || !result.data || result.data.length === 0) {
-    container.innerHTML = '<p style="color:var(--text-muted);font-size:.9rem">Belum ada pesanan.</p>';
-    return;
-  }
-
-  container.innerHTML = result.data.map(function(p) {
-    var statusClass = 'status-' + p.status;
-    var statusLabel = { pending:'Menunggu', confirmed:'Dikonfirmasi', paid:'Dibayar', selesai:'Selesai', batal:'Dibatalkan' }[p.status] || p.status;
-    return '<div class="pesanan-card">' +
-      '<div class="pesanan-header">' +
-        '<span class="pesanan-nomor">' + (p.nomor_pesanan || '-') + '</span>' +
-        '<span class="pesanan-status ' + statusClass + '">' + statusLabel + '</span>' +
-      '</div>' +
-      '<div class="pesanan-detail-row"><span>Paket</span><strong>' + p.paket_nama + '</strong></div>' +
-      '<div class="pesanan-detail-row"><span>Tanggal</span><strong>' + new Date(p.tanggal_wisata).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) + '</strong></div>' +
-      '<div class="pesanan-detail-row"><span>Peserta</span><strong>' + p.jumlah_peserta + ' orang</strong></div>' +
-      '<div class="pesanan-detail-row"><span>Total</span><strong>' + formatRupiah(p.total_harga) + '</strong></div>' +
-    '</div>';
-  }).join('');
-}
-
-/* ═══════════════════════════════════════
    RENDER LANDING PAGE
    ═══════════════════════════════════════ */
 async function init() {
-  // 1. Cek session (mungkin redirect dari magic link)
-  var sessionResult = await sb.auth.getSession();
-  if (sessionResult.data.session) {
-    onLoggedIn(sessionResult.data.session.user);
-  }
-
-  // Listen auth changes (magic link callback)
-  sb.auth.onAuthStateChange(function(event, session) {
-    if (event === 'SIGNED_IN' && session) {
-      onLoggedIn(session.user);
-      showToast('Selamat datang! Kamu sudah masuk.', 'success');
-    }
-  });
-
-  // 2. Load data dari Supabase
+  // Load data dari Supabase
   try {
     var results = await Promise.all([
       sb.from('photo_slots').select('*').order('id', { ascending: true }),
@@ -568,7 +333,6 @@ async function init() {
     if (pakets.length > 0) {
       paketData = pakets[0];
       renderPaket(paketData, photos);
-      setupForm(paketData);
     }
 
     // Galeri
@@ -618,16 +382,9 @@ function renderPaket(pk, photos) {
           fasilitas.map(function(f) { return '<li>' + f.trim() + '</li>'; }).join('') +
         '</ul></div>' +
         '<div class="paket-price"><span class="paket-price-val">' + formatRupiah(pk.harga_per_orang) + '</span><span class="paket-price-unit">/ orang</span></div>' +
-        '<button class="btn-primary" onclick="scrollToReservasi()">Pesan Paket Ini</button>' +
+        '<a href="booking.html?paket=' + encodeURIComponent(pk.slug) + '" class="btn-primary" style="display:block;text-align:center">Pesan Paket Ini</a>' +
       '</div>' +
     '</div>';
-}
-
-function scrollToReservasi() {
-  document.getElementById('reservasi').scrollIntoView({ behavior: 'smooth' });
-  if (!currentUser) {
-    setTimeout(function() { document.getElementById('login-email').focus(); }, 500);
-  }
 }
 
 function renderGaleri(photos) {
@@ -637,98 +394,6 @@ function renderGaleri(photos) {
     return '<div class="galeri-item"><img src="' + p.image_url + '" alt="' + (p.label || 'Galeri') + '" loading="lazy"></div>';
   }).join('');
 }
-
-/* ═══════════════════════════════════════
-   FORM BOOKING
-   ═══════════════════════════════════════ */
-function setupForm(pk) {
-  document.getElementById('f-paket-id').value = pk.id;
-  document.getElementById('f-paket-slug').value = pk.slug;
-  document.getElementById('f-paket-nama').value = pk.nama;
-  document.getElementById('f-harga-satuan').value = pk.harga_per_orang;
-
-  var tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  document.getElementById('f-tanggal').min = tomorrow.toISOString().split('T')[0];
-
-  var sel = document.getElementById('f-peserta');
-  sel.innerHTML = '<option value="">Pilih jumlah</option>';
-  for (var i = pk.kapasitas_min; i <= pk.kapasitas_max; i++) {
-    sel.innerHTML += '<option value="' + i + '">' + i + ' orang</option>';
-  }
-  sel.addEventListener('change', updateTotal);
-  updateTotal();
-}
-
-function updateTotal() {
-  var peserta = parseInt(document.getElementById('f-peserta').value) || 0;
-  var harga = parseInt(document.getElementById('f-harga-satuan').value) || 0;
-  document.getElementById('total-harga').textContent = formatRupiah(peserta * harga);
-}
-
-document.getElementById('reservasi-form').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  if (!currentUser) return showToast('Silakan masuk dulu', 'error');
-
-  var btn = document.getElementById('btn-submit');
-  var msg = document.getElementById('form-msg');
-  setLoading(btn, true, 'Mengirim...');
-  msg.className = 'form-msg';
-  msg.style.display = 'none';
-
-  var peserta = parseInt(document.getElementById('f-peserta').value);
-  var hargaSatuan = parseInt(document.getElementById('f-harga-satuan').value);
-
-  var payload = {
-    paket_id: parseInt(document.getElementById('f-paket-id').value),
-    paket_slug: document.getElementById('f-paket-slug').value,
-    paket_nama: document.getElementById('f-paket-nama').value,
-    nama_pemesan: document.getElementById('f-nama').value.trim(),
-    nomor_wa: document.getElementById('f-wa').value.trim(),
-    email: currentUser.email,
-    tanggal_wisata: document.getElementById('f-tanggal').value,
-    jumlah_peserta: peserta,
-    catatan: document.getElementById('f-catatan').value.trim() || null,
-    harga_satuan: hargaSatuan,
-    total_harga: peserta * hargaSatuan,
-    status: 'pending'
-  };
-
-  var result = await sb.from('pesanan').insert(payload).select();
-
-  setLoading(btn, false, 'Kirim Reservasi');
-
-  if (result.error) {
-    msg.textContent = 'Gagal mengirim: ' + result.error.message;
-    msg.className = 'form-msg error';
-    return;
-  }
-
-  var pesanan = result.data[0];
-  var nomorPesanan = pesanan.nomor_pesanan || 'SGR-' + Date.now();
-
-  document.getElementById('modal-nomor').textContent = nomorPesanan;
-
-  var waText = encodeURIComponent(
-    'Halo Sanggara! Saya ingin konfirmasi reservasi arung jeram.\n\n' +
-    'Nomor Pesanan: ' + nomorPesanan + '\n' +
-    'Nama: ' + payload.nama_pemesan + '\n' +
-    'Paket: ' + payload.paket_nama + '\n' +
-    'Tanggal: ' + payload.tanggal_wisata + '\n' +
-    'Peserta: ' + peserta + ' orang\n' +
-    'Total: ' + formatRupiah(payload.total_harga) + '\n\n' +
-    'Mohon info pembayarannya. Terima kasih!'
-  );
-  document.getElementById('btn-wa').onclick = function() {
-    window.open('https://wa.me/' + WA_NUMBER + '?text=' + waText, '_blank');
-  };
-
-  document.getElementById('success-modal').classList.add('active');
-  e.target.reset();
-  document.getElementById('f-email').value = currentUser.email;
-  updateTotal();
-  loadPesanan();
-});
 
 /* ═══════════════════════════════════════
    START

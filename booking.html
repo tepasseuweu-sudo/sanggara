@@ -316,6 +316,13 @@
       if (error || !data || data.length === 0) { renderError(); return; }
       paketList = data;
       renderPaket('semua');
+
+      // Kalau datang dari link "Pesan Paket Ini" (?paket=slug-paket), langsung pilihkan paketnya
+      const slugDariUrl = new URLSearchParams(location.search).get('paket');
+      if (slugDariUrl) {
+        const cocok = paketList.find(p => p.slug === slugDariUrl);
+        if (cocok) pilihPaket(cocok.slug);
+      }
     }
 
     // ─────── LOAD NOMOR WA ADMIN (dari tabel teks_konten, kalau diisi admin) ───────
