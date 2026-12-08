@@ -189,31 +189,31 @@ button{cursor:pointer;font-family:var(--font-body)}
 <section class="hero" id="hero-section">
   <div class="hero-bg" id="hero-bg"></div>
   <div class="hero-content">
-    <div class="hero-badge">Sungai Cipunagara · Subang Selatan</div>
-    <h1>Petualangan Arung Jeram yang Tak Terlupakan</h1>
-    <p>Rasakan sensasi mengarungi jeram Sungai Cipunagara bersama tim pemandu profesional Sanggara.</p>
+    <div class="hero-badge" id="txt-hero-badge">Sungai Cipunagara · Subang Selatan</div>
+    <h1 id="txt-hero-title">Petualangan Arung Jeram yang Tak Terlupakan</h1>
+    <p id="txt-hero-subtitle">Rasakan sensasi mengarungi jeram Sungai Cipunagara bersama tim pemandu profesional Sanggara.</p>
     <div class="hero-stats" id="hero-stats"></div>
   </div>
 </section>
 
 <!-- ══ PAKET ══ -->
 <section class="section" id="paket">
-  <div class="section-label">Paket Wisata</div>
-  <div class="section-title">Pilih Petualanganmu</div>
+  <div class="section-label" id="txt-paket-label">Paket Wisata</div>
+  <div class="section-title" id="txt-paket-title">Pilih Petualanganmu</div>
   <div id="paket-container"></div>
 </section>
 
 <!-- ══ GALERI ══ -->
 <section class="section" id="galeri">
-  <div class="section-label">Galeri</div>
-  <div class="section-title">Momen di Sungai</div>
+  <div class="section-label" id="txt-galeri-label">Galeri</div>
+  <div class="section-title" id="txt-galeri-title">Momen di Sungai</div>
   <div class="galeri-scroll" id="galeri-container"></div>
 </section>
 
 <!-- ══ RESERVASI ══ -->
 <section class="section" id="reservasi">
-  <div class="section-label">Reservasi</div>
-  <div class="section-title">Pesan Tempatmu</div>
+  <div class="section-label" id="txt-reservasi-label">Reservasi</div>
+  <div class="section-title" id="txt-reservasi-title">Pesan Tempatmu</div>
   <div class="reservasi-wrap">
     <div class="reservasi-side">
       <h3>Proses Pemesanan Mudah</h3>
@@ -302,8 +302,8 @@ button{cursor:pointer;font-family:var(--font-body)}
 
 <!-- ══ FOOTER ══ -->
 <footer class="footer">
-  &copy; 2026 Sanggara River &mdash; Sungai Cipunagara, Subang Selatan<br>
-  <a href="https://wa.me/6282315906211" target="_blank">Hubungi via WhatsApp</a>
+  <span id="txt-footer">&copy; 2026 Sanggara River &mdash; Sungai Cipunagara, Subang Selatan</span><br>
+  <a href="https://wa.me/6282315906211" target="_blank" id="footer-wa-link">Hubungi via WhatsApp</a>
 </footer>
 
 <!-- ══ MODAL SUKSES ══ -->
@@ -524,11 +524,39 @@ async function init() {
   try {
     var results = await Promise.all([
       sb.from('photo_slots').select('*').order('id', { ascending: true }),
-      sb.from('paket_wisata').select('*').eq('is_active', true).order('urutan', { ascending: true })
+      sb.from('paket_wisata').select('*').eq('is_active', true).order('urutan', { ascending: true }),
+      sb.from('teks_konten').select('*')
     ]);
 
     var photos = results[0].data || [];
     var pakets = results[1].data || [];
+    var teks = results[2].data || [];
+
+    // Terapkan teks yang bisa diedit admin (fallback ke teks default di HTML kalau kosong/gagal)
+    var teksMap = {};
+    teks.forEach(function(t) { teksMap[t.slot_key] = t.value; });
+    var terapkanTeks = {
+      'txt-hero-badge': teksMap['hero_badge'],
+      'txt-hero-title': teksMap['hero_title'],
+      'txt-hero-subtitle': teksMap['hero_subtitle'],
+      'txt-paket-label': teksMap['paket_label'],
+      'txt-paket-title': teksMap['paket_title'],
+      'txt-galeri-label': teksMap['galeri_label'],
+      'txt-galeri-title': teksMap['galeri_title'],
+      'txt-reservasi-label': teksMap['reservasi_label'],
+      'txt-reservasi-title': teksMap['reservasi_title'],
+      'txt-footer': teksMap['footer_text']
+    };
+    Object.keys(terapkanTeks).forEach(function(elId) {
+      var val = terapkanTeks[elId];
+      var el = document.getElementById(elId);
+      if (el && val) el.textContent = val;
+    });
+    if (teksMap['wa_admin']) {
+      WA_NUMBER = teksMap['wa_admin'];
+      var footerWa = document.getElementById('footer-wa-link');
+      if (footerWa) footerWa.href = 'https://wa.me/' + WA_NUMBER;
+    }
 
     // Hero background
     var hero = photos.find(function(p) { return p.slot_key === 'hero_home'; });

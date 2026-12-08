@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Teks — SANGGARA Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = { theme:{ extend:{
+      fontFamily:{ montserrat:['Montserrat','sans-serif'], opensans:['Open Sans','sans-serif'] },
+      colors:{ primary:'#0D47A1', secondary:'#2E7D32', accent:'#FF6F00', netralBg:'#F5F5F5', netralTeks:'#212121' },
+      borderRadius:{ 'custom':'12px' }
+    }}}
+  </script>
+  <style>
+    body{font-family:'Open Sans',sans-serif;background:#e5e5e5;}
+    .custom-shadow{box-shadow:0 4px 12px rgba(0,0,0,0.05),0 1px 3px rgba(0,0,0,0.05);}
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-[480px] bg-netralBg min-h-screen shadow-2xl relative flex flex-col border-x border-gray-100">
+    <header class="sticky top-0 z-50 h-[60px] bg-white px-4 flex items-center border-b border-gray-100 custom-shadow">
+      <a href="admin-dashboard.html" class="p-2 text-primary hover:bg-gray-100 rounded-full mr-2">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 class="font-montserrat font-bold text-lg text-primary">Kelola Teks</h1>
+    </header>
+
+    <p class="text-xs text-gray-500 px-4 pt-3 leading-relaxed">Ubah teks yang tampil di halaman depan (judul, subjudul, nomor WhatsApp, dll). Setelah diubah, tekan SIMPAN di tiap kotak lalu refresh halaman depan untuk melihat hasilnya.</p>
+
+    <div id="loader" class="flex-1 flex flex-col justify-center items-center py-12">
+      <svg class="animate-spin h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" class="opacity-75"/></svg>
+      <p class="text-xs text-gray-500 mt-3">Memuat teks...</p>
+    </div>
+
+    <main id="content" class="hidden p-4 space-y-4 pb-10"></main>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[380px] w-[90%] p-4 rounded-custom shadow-xl border bg-white opacity-0 translate-y-20 pointer-events-none transition-all duration-300">
+      <p id="toastMsg" class="text-xs font-opensans">—</p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
+    let sb = null;
+    try { if (SUPABASE_URL && SUPABASE_KEY) sb = supabase.createClient(SUPABASE_URL,SUPABASE_KEY); } catch(e){console.error(e);}
+
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    function showToast(msg, isError=false){
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0','translate-y-20','pointer-events-none');
+      toast.classList.add(isError?'border-red-300':'border-green-300');
+      toast.classList.add(isError?'bg-red-50':'bg-green-50');
+      setTimeout(()=>{
+        toast.classList.add('opacity-0','translate-y-20','pointer-events-none');
+        toast.classList.remove('border-red-300','border-green-300','bg-red-50','bg-green-50');
+      },3000);
+    }
+
+    async function cekSession(){
+      if(!sb){ alert("Kredensial Supabase belum diisi di file ini."); return false; }
+      const { data:{session} } = await sb.auth.getSession();
+      if(!session){ window.location.href='admin-login.html'; return false; }
+      return true;
+    }
+
+    let rows = [];
+    async function muat(){
+      if(!(await cekSession())) return;
+      const { data, error } = await sb.from('teks_konten').select('*').order('id');
+      if(error){ showToast("Gagal memuat data: "+error.message, true); return; }
+      rows = data || [];
+      render();
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
+    }
+
+    function render(){
+      const container = document.getElementById('content');
+      container.innerHTML = rows.map((r,i)=>`
+        <div class="bg-white rounded-custom custom-shadow border border-gray-100 p-4">
+          <label class="block text-[11px] font-bold text-netralTeks mb-1.5">${r.label}</label>
+          <textarea id="val${i}" rows="2" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none">${r.value || ''}</textarea>
+          <div class="flex justify-end mt-2">
+            <button onclick="simpan(${i})" id="btn${i}" class="bg-accent text-white font-montserrat font-bold text-xs px-4 py-2 rounded-custom active:scale-95 transition">SIMPAN</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function simpan(idx){
+      const row = rows[idx];
+      const btn = document.getElementById(`btn${idx}`);
+      const newVal = document.getElementById(`val${idx}`).value.trim();
+      btn.disabled = true;
+      btn.textContent = 'MENYIMPAN...';
+      try {
+        const { error } = await sb.from('teks_konten')
+          .update({ value: newVal, updated_at: new Date().toISOString() })
+          .eq('id', row.id);
+        if(error) throw error;
+        row.value = newVal;
+        showToast("Tersimpan ✓");
+      } catch(err){
+        showToast("Gagal: "+err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'SIMPAN';
+      }
+    }
+
+    muat();
+  </script>
+</body>
+</html>

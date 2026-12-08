@@ -247,7 +247,7 @@
   <script>
     const SUPABASE_URL = "https://vdrgctomhzdqkginwtsx.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmdjdG9taHpkcWtnaW53dHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTUzMjcsImV4cCI6MjExMjA3MTMyN30.3ogI3I95pVL5UcjY_pqBWgssu2ATn5ZHrUzeUxU_48I";
-    const WA_ADMIN = ""; // ← ganti nomor WA admin
+    let WA_ADMIN = "6282315906211"; // nomor WA admin (fallback; akan dicoba ambil dari tabel teks_konten juga)
     const BIAYA_LAYANAN = 10000;
 
     let sb = null;
@@ -316,6 +316,15 @@
       if (error || !data || data.length === 0) { renderError(); return; }
       paketList = data;
       renderPaket('semua');
+    }
+
+    // ─────── LOAD NOMOR WA ADMIN (dari tabel teks_konten, kalau diisi admin) ───────
+    async function muatWaAdmin() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.from('teks_konten').select('value').eq('slot_key', 'wa_admin').single();
+        if (data && data.value) WA_ADMIN = data.value;
+      } catch (e) { /* pakai fallback di atas */ }
     }
 
     function renderError() {
@@ -550,6 +559,7 @@
 
     // ─────── INIT ───────
     muatPaket();
+    muatWaAdmin();
     setStep(1);
   </script>
 </body>
